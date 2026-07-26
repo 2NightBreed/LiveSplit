@@ -84,6 +84,7 @@ namespace LiveSplit.View
             this.lblServerInit = new System.Windows.Forms.Label();
             this.lblServerPort = new System.Windows.Forms.Label();
             this.txtServerPort = new System.Windows.Forms.TextBox();
+            this.chkDisableAutomaticCheckForUpdates = new System.Windows.Forms.CheckBox();
             this.btnOK = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.ttpEnableDPIAwarenessInfo = new System.Windows.Forms.ToolTip(this.components);
@@ -122,6 +123,7 @@ namespace LiveSplit.View
             this.tableLayoutPanel1.Controls.Add(this.chkWarnOnReset, 1, 1);
             this.tableLayoutPanel1.Controls.Add(this.panelRefreshRate, 0, 7);
             this.tableLayoutPanel1.Controls.Add(this.grpServerSettings, 0, 6);
+            this.tableLayoutPanel1.Controls.Add(this.chkDisableAutomaticCheckForUpdates, 1, 7);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
@@ -243,8 +245,6 @@ namespace LiveSplit.View
             this.chkEnableDPIAwareness.Size = new System.Drawing.Size(141, 17);
             this.chkEnableDPIAwareness.TabIndex = 16;
             this.chkEnableDPIAwareness.Text = "Enable DPI Aware";
-            this.ttpEnableDPIAwarenessInfo.SetToolTip(this.chkEnableDPIAwareness, "You must restart LiveSplit after changing this setting for changes to take effect" +
-        ".");
             this.chkEnableDPIAwareness.UseVisualStyleBackColor = true;
             // 
             // chkDeactivateForOtherPrograms
@@ -767,6 +767,21 @@ namespace LiveSplit.View
             this.txtServerPort.TabIndex = 1;
             this.txtServerPort.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
+            // chkDisableAutomaticCheckForUpdates
+            // 
+            this.chkDisableAutomaticCheckForUpdates.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.chkDisableAutomaticCheckForUpdates.AutoSize = true;
+            this.chkDisableAutomaticCheckForUpdates.Checked = true;
+            this.chkDisableAutomaticCheckForUpdates.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.tableLayoutPanel1.SetColumnSpan(this.chkDisableAutomaticCheckForUpdates, 3);
+            this.chkDisableAutomaticCheckForUpdates.Location = new System.Drawing.Point(213, 665);
+            this.chkDisableAutomaticCheckForUpdates.Margin = new System.Windows.Forms.Padding(7, 3, 3, 3);
+            this.chkDisableAutomaticCheckForUpdates.Name = "chkDisableAutomaticCheckForUpdates";
+            this.chkDisableAutomaticCheckForUpdates.Size = new System.Drawing.Size(206, 17);
+            this.chkDisableAutomaticCheckForUpdates.TabIndex = 22;
+            this.chkDisableAutomaticCheckForUpdates.Text = "Disable Automatic Updates";
+            this.chkDisableAutomaticCheckForUpdates.UseVisualStyleBackColor = true;
+            // 
             // btnOK
             // 
             this.btnOK.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
@@ -914,5 +929,6 @@ namespace LiveSplit.View
         private System.Windows.Forms.ComboBox cbxServerStartup;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel5;
         private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.CheckBox chkDisableAutomaticCheckForUpdates;
     }
 }

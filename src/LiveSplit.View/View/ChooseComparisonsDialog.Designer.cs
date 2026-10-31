@@ -115,7 +115,7 @@
             this.groupBoxHcpSettings.Margin = new System.Windows.Forms.Padding(2);
             this.groupBoxHcpSettings.MinimumSize = new System.Drawing.Size(0, 70);
             this.groupBoxHcpSettings.Name = "groupBoxHcpSettings";
-            this.groupBoxHcpSettings.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.groupBoxHcpSettings.Padding = new System.Windows.Forms.Padding(2);
             this.groupBoxHcpSettings.Size = new System.Drawing.Size(276, 70);
             this.groupBoxHcpSettings.TabIndex = 19;
             this.groupBoxHcpSettings.TabStop = false;
@@ -132,7 +132,7 @@
             this.tableLayoutPanel1.Controls.Add(this.numericUpDownHcpHistorySize, 1, 0);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(2, 15);
-            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 2;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -166,7 +166,7 @@
             // 
             this.numericUpDownHcpNBestRuns.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
             this.numericUpDownHcpNBestRuns.Location = new System.Drawing.Point(215, 29);
-            this.numericUpDownHcpNBestRuns.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.numericUpDownHcpNBestRuns.Margin = new System.Windows.Forms.Padding(2);
             this.numericUpDownHcpNBestRuns.Maximum = new decimal(new int[] {
             50,
             0,
@@ -192,7 +192,7 @@
             this.numericUpDownHcpHistorySize.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
             this.numericUpDownHcpHistorySize.AutoSize = true;
             this.numericUpDownHcpHistorySize.Location = new System.Drawing.Point(215, 3);
-            this.numericUpDownHcpHistorySize.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.numericUpDownHcpHistorySize.Margin = new System.Windows.Forms.Padding(2);
             this.numericUpDownHcpHistorySize.Maximum = new decimal(new int[] {
             50,
             0,
@@ -224,7 +224,7 @@
             this.MaximumSize = new System.Drawing.Size(520, 10000);
             this.MinimumSize = new System.Drawing.Size(310, 230);
             this.Name = "ChooseComparisonsDialog";
-            this.Padding = new System.Windows.Forms.Padding(7, 7, 7, 7);
+            this.Padding = new System.Windows.Forms.Padding(7);
             this.Text = "Choose Comparisons";
             this.Load += new System.EventHandler(this.ChooseComparisonsDialog_Load);
             this.tableLayoutPanel3.ResumeLayout(false);

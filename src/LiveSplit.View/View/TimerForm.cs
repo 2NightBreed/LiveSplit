@@ -2785,6 +2785,11 @@ public partial class TimerForm : Form
             using var stream = File.Open(savePath, FileMode.Create, FileAccess.Write);
             stream.Write(buffer, 0, (int)memoryStream.Length);
 
+            CustomXMLFileEditor.Edit(memoryStream);
+            buffer = memoryStream.GetBuffer();
+            using var filteredStream = File.Open(RemoveCustomSuffixFromSavePath(savePath), FileMode.Create, FileAccess.Write);
+            filteredStream.Write(buffer, 0, (int)memoryStream.Length);
+
             CurrentState.Run.HasChanged = false;
 
             AddSplitsFileToLRU(savePath, stateCopy.Run, CurrentState.CurrentTimingMethod, CurrentState.CurrentHotkeyProfile);
@@ -2852,6 +2857,11 @@ public partial class TimerForm : Form
 
             using var stream = File.Open(savePath, FileMode.Create, FileAccess.Write);
             stream.Write(buffer, 0, (int)memoryStream.Length);
+
+            CustomXMLFileEditor.Edit(memoryStream);
+            buffer = memoryStream.GetBuffer();
+            using var filteredStream = File.Open(RemoveCustomSuffixFromSavePath(savePath), FileMode.Create, FileAccess.Write);
+            filteredStream.Write(buffer, 0, (int)memoryStream.Length);
 
             Layout.HasChanged = false;
 

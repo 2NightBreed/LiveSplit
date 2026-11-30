@@ -27,6 +27,7 @@ public partial class ChooseComparisonsDialog : Form
             PercentileComparisonGenerator.ComparisonName,
             LatestRunComparisonGenerator.ComparisonName,
             HCPComparisonGenerator.ComparisonName,
+            BestMainSegmentsComparisonGenerator.ComparisonName,
             NoneComparisonGenerator.ComparisonName
         ]);
     }

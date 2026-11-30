@@ -58,6 +58,7 @@ public class StandardSettingsFactory : ISettingsFactory
                 { PercentileComparisonGenerator.ComparisonName, true },
                 { LatestRunComparisonGenerator.ComparisonName, true },
                 { HCPComparisonGenerator.ComparisonName, true },
+                { BestMainSegmentsComparisonGenerator.ComparisonName, true },
                 { NoneComparisonGenerator.ComparisonName, true }
             },
             HcpHistorySize = 20,

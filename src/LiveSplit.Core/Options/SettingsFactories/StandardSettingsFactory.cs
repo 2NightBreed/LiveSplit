@@ -55,6 +55,7 @@ public class StandardSettingsFactory : ISettingsFactory
                 { AverageSegmentsComparisonGenerator.ComparisonName, true },
                 { MedianSegmentsComparisonGenerator.ComparisonName, true },
                 { WorstSegmentsComparisonGenerator.ComparisonName, true},
+                { SegmentPercentileComparisonGenerator.ComparisonName, true },
                 { PercentileComparisonGenerator.ComparisonName, true },
                 { LatestRunComparisonGenerator.ComparisonName, true },
                 { HCPComparisonGenerator.ComparisonName, true },
@@ -62,7 +63,8 @@ public class StandardSettingsFactory : ISettingsFactory
                 { NoneComparisonGenerator.ComparisonName, true }
             },
             HcpHistorySize = 20,
-            HcpNBestRuns = 8
+            HcpNBestRuns = 8,
+            SegmentPercentile = SegmentPercentileComparisonGenerator.DefaultPercentile
         };
     }
 }

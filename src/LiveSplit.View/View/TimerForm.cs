@@ -73,8 +73,10 @@ public partial class TimerForm : Form
     private int backgroundAnimationPaused;
     private int backgroundFrameInvalidationPending;
     private int slideshowImageIndex;
+    private int previousSplitIndex = int.MinValue;
     private readonly System.Windows.Forms.Timer slideshowTimer;
     private readonly System.Windows.Forms.Timer backgroundFrameRefreshTimer;
+    private readonly Dictionary<string, Image> originalIconCache = [];
     private const int BackgroundFrameRefreshInterval = 17;
     private bool randomizeSlideshow => Layout.Settings.RandomizeSlideshow && Layout.Settings.BackgroundImages.Count > 2;
     private Image blurredBackground { get; set; }
@@ -1500,6 +1502,13 @@ public partial class TimerForm : Form
                         return;
                     }
 
+                    if (Layout.Settings.BackgroundType == BackgroundType.SplitIcons
+                        && CurrentState.CurrentSplitIndex != previousSplitIndex)
+                    {
+                        previousSplitIndex = CurrentState.CurrentSplitIndex;
+                        Invalidate();
+                    }
+
                     if (RefreshesRemaining > 0 || InvalidationRequired)
                     {
                         InvalidateForm();
@@ -1698,12 +1707,12 @@ public partial class TimerForm : Form
     private void DrawBackground(Graphics g)
     {
         UpdateSlideshowTimer();
-        if (Layout.Settings.BackgroundType is not (BackgroundType.Image or BackgroundType.Slideshow))
+        if (Layout.Settings.BackgroundType is not (BackgroundType.Image or BackgroundType.Slideshow or BackgroundType.SplitIcons))
         {
             StopBackgroundAnimation();
         }
 
-        if (Layout.Settings.BackgroundType is BackgroundType.Image or BackgroundType.Slideshow)
+        if (Layout.Settings.BackgroundType is BackgroundType.Image or BackgroundType.Slideshow or BackgroundType.SplitIcons)
         {
             Image backgroundImage = GetBackgroundImage();
             int animationFrame = UpdateBackgroundAnimation(backgroundImage);
@@ -1931,8 +1940,64 @@ public partial class TimerForm : Form
                 => slideshowImageIndex >= 0 && slideshowImageIndex < settings.BackgroundImages.Count
                     ? settings.BackgroundImages[slideshowImageIndex]
                     : settings.BackgroundImages[0],
+            BackgroundType.SplitIcons => GetCurrentSplitIcon(settings.SplitIcon),
             _ => null
         };
+    }
+
+    private Image GetCurrentSplitIcon(Image fallback)
+    {
+        int splitIndex = CurrentState.CurrentSplitIndex;
+        if (splitIndex < 0)
+        {
+            return null;
+        }
+
+        if (splitIndex >= CurrentState.Run.Count)
+        {
+            splitIndex = CurrentState.Run.Count - 1;
+        }
+
+        if (splitIndex < 0 || splitIndex >= CurrentState.Run.Count)
+        {
+            return fallback;
+        }
+
+        ISegment split = CurrentState.Run[splitIndex];
+        if (!string.IsNullOrEmpty(split.OriginalIconPath))
+        {
+            if (!originalIconCache.TryGetValue(split.OriginalIconPath, out Image originalIcon))
+            {
+                try
+                {
+                    originalIcon = Image.FromFile(split.OriginalIconPath);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex);
+                    originalIcon = null;
+                }
+
+                originalIconCache.Add(split.OriginalIconPath, originalIcon);
+            }
+
+            if (originalIcon != null)
+            {
+                return originalIcon;
+            }
+        }
+
+        return split.OriginalIcon ?? split.Icon ?? fallback;
+    }
+
+    private void ClearOriginalIconCache()
+    {
+        foreach (Image image in originalIconCache.Values)
+        {
+            image?.Dispose();
+        }
+
+        originalIconCache.Clear();
     }
 
     private void CreateBakedBackground(Image backgroundImage)
@@ -2324,6 +2389,8 @@ public partial class TimerForm : Form
 
     private void SetRun(IRun run)
     {
+        ClearOriginalIconCache();
+
         foreach (Image icon in CurrentState.Run.Select(x => x.Icon).Except(run.Select(x => x.Icon)))
         {
             icon?.Dispose();
@@ -3283,6 +3350,7 @@ public partial class TimerForm : Form
 
         DeactivateAutoSplitter();
         Server.StopAll();
+        ClearOriginalIconCache();
     }
 
     private bool SaveSettingsToDisk()
@@ -3591,6 +3659,28 @@ public partial class TimerForm : Form
     {
         SetProgressBar();
         UpdateRaceProviderIntegration();
+        WarnAboutOriginalIconMigration();
+    }
+
+    private void WarnAboutOriginalIconMigration()
+    {
+        if (!Settings.WarnAboutOriginalIconMigration
+            || Layout.Settings.BackgroundType != BackgroundType.SplitIcons)
+        {
+            return;
+        }
+
+        var result = MessageBox.Show(
+            this,
+            T("If using the Split Icons background type, the split icons for every run will need to be set again in the Run Editor for the feature to work as expected. Clicking Yes will acknowledge this message and disable this warning in the future, while clicking No will re-prompt you until acknowledged. Do you acknowledge the requirements of this message to get the feature to work as expected?"),
+            T("Split Icon Migration"),
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+            
+        if (result == DialogResult.Yes)
+            Settings.WarnAboutOriginalIconMigration = false;
+        
+        SaveSettingsToDisk();
     }
 
     private void RebuildComparisonsMenu()

@@ -214,6 +214,8 @@ public class StandardFormatsRunFactory : IRunFactory
             var split = new Segment(segmentNames[i])
             {
                 Icon = ParseImage(segment.IconPtr(), segment.IconLen()),
+                OriginalIcon = ParseImage(segment.OriginalIconPtr(), segment.OriginalIconLen()),
+                OriginalIconPath = segment.OriginalIconPath(),
                 LastSubsplitIcon = ParseImage(segment.LastSubsplitIconPtr(), segment.LastSubsplitIconLen()),
                 BestSegmentTime = ParseTime(segment.BestSegmentTime()),
             };

@@ -808,7 +808,8 @@
             "Horizontal Gradient",
             "Transparent",
             "Image",
-            "Slideshow"});
+            "Slideshow",
+            "Split Icons"});
             this.cmbBackgroundType.Location = new System.Drawing.Point(227, 4);
             this.cmbBackgroundType.Name = "cmbBackgroundType";
             this.cmbBackgroundType.Size = new System.Drawing.Size(220, 21);

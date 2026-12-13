@@ -19,6 +19,7 @@ public class Settings : ISettings
     public int HcpNBestRuns { get; set; }
     public double SegmentPercentile { get; set; }
     public bool WarnOnReset { get; set; }
+    public bool WarnAboutOriginalIconMigration { get; set; }
     public bool AgreedToSRLRules { get; set; }
     public bool SimpleSumOfBest { get; set; }
     public int RefreshRate { get; set; }
@@ -109,6 +110,7 @@ public class Settings : ISettings
         {
             HotkeyProfiles = HotkeyProfiles.ToDictionary(x => x.Key, x => (HotkeyProfile)x.Value.Clone()),
             WarnOnReset = WarnOnReset,
+            WarnAboutOriginalIconMigration = WarnAboutOriginalIconMigration,
             RecentSplits = [.. RecentSplits],
             RecentLayouts = [.. RecentLayouts],
             LastComparison = LastComparison,

@@ -93,6 +93,7 @@ public class XMLLayoutFactory : ILayoutFactory
 
         settings.BackgroundImage = SettingsHelper.GetImageFromElement(element["BackgroundImage"]);
         settings.BackgroundImages = SettingsHelper.GetImagesFromElement(element["BackgroundImages"]) ?? [];
+        settings.SplitIcon = SettingsHelper.GetImageFromElement(element["SplitIcon"]);
 
         return settings;
     }

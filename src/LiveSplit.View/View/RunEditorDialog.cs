@@ -1429,6 +1429,10 @@ public partial class RunEditorDialog : Form
                 {
                     ImagesToDispose.Add(oldImage);
                 }
+                if (!isLastSubsplitIcon && Run[rowIndex].OriginalIcon != null)
+                {
+                    ImagesToDispose.Add(Run[rowIndex].OriginalIcon);
+                }
 
                 if (isLastSubsplitIcon)
                 {
@@ -1437,6 +1441,8 @@ public partial class RunEditorDialog : Form
                 else
                 {
                     Run[rowIndex].Icon = image;
+                    Run[rowIndex].OriginalIcon = (Image)image.Clone();
+                    Run[rowIndex].OriginalIconPath = fileName;
                 }
 
                 runGrid.UpdateCellValue(columnIndex, rowIndex);
@@ -1450,6 +1456,10 @@ public partial class RunEditorDialog : Form
                     {
                         ImagesToDispose.Add(oldImage);
                     }
+                    if (!isLastSubsplitIcon && Run[cell.RowIndex].OriginalIcon != null)
+                    {
+                        ImagesToDispose.Add(Run[cell.RowIndex].OriginalIcon);
+                    }
 
                     if (isLastSubsplitIcon)
                     {
@@ -1458,6 +1468,8 @@ public partial class RunEditorDialog : Form
                     else
                     {
                         Run[cell.RowIndex].Icon = (Image)image.Clone();
+                        Run[cell.RowIndex].OriginalIcon = (Image)image.Clone();
+                        Run[cell.RowIndex].OriginalIconPath = fileName;
                     }
 
                     runGrid.UpdateCellValue(columnIndex, cell.RowIndex);
@@ -1820,8 +1832,14 @@ public partial class RunEditorDialog : Form
                     {
                         ImagesToDispose.Add(Run[selectedCell.RowIndex].Icon);
                     }
+                    if (Run[selectedCell.RowIndex].OriginalIcon != null)
+                    {
+                        ImagesToDispose.Add(Run[selectedCell.RowIndex].OriginalIcon);
+                    }
 
                     Run[selectedCell.RowIndex].Icon = null;
+                    Run[selectedCell.RowIndex].OriginalIcon = null;
+                    Run[selectedCell.RowIndex].OriginalIconPath = null;
                     RaiseRunEdited();
                 }
                 else if (selectedCell.ColumnIndex == LASTSUBSPLITICONINDEX)

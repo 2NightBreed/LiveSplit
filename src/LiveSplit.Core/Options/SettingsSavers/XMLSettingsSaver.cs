@@ -35,6 +35,7 @@ public class XMLSettingsSaver : ISettingsSaver
         parent.AppendChild(hotkeyProfiles);
 
         CreateSetting(document, parent, "WarnOnReset", settings.WarnOnReset);
+        CreateSetting(document, parent, "WarnAboutOriginalIconMigration", settings.WarnAboutOriginalIconMigration);
         CreateSetting(document, parent, "RaceViewer", settings.RaceViewer.Name);
         CreateSetting(document, parent, "AgreedToSRLRules", settings.AgreedToSRLRules);
 

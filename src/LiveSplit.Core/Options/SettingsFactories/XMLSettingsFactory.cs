@@ -31,6 +31,9 @@ public class XMLSettingsFactory : ISettingsFactory
         Version version = ParseAttributeVersion(parent);
 
         settings.WarnOnReset = ParseBool(parent["WarnOnReset"], settings.WarnOnReset);
+        settings.WarnAboutOriginalIconMigration = ParseBool(
+            parent["WarnAboutOriginalIconMigration"],
+            settings.WarnAboutOriginalIconMigration);
         settings.SimpleSumOfBest = ParseBool(parent["SimpleSumOfBest"], settings.SimpleSumOfBest);
         settings.RefreshRate = ParseInt(parent["RefreshRate"], settings.RefreshRate);
         settings.ServerPort = ParseInt(parent["ServerPort"], settings.ServerPort);

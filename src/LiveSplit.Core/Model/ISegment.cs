@@ -8,6 +8,8 @@ namespace LiveSplit.Model;
 public interface ISegment : ICloneable
 {
     Image Icon { get; set; }
+    Image OriginalIcon { get; set; }
+    string OriginalIconPath { get; set; }
     Image LastSubsplitIcon { get; set; }
     string Name { get; set; }
     bool IsLastSubSplit { get; }

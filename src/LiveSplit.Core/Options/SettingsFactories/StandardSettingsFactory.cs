@@ -36,6 +36,7 @@ public class StandardSettingsFactory : ISettingsFactory
                 }
             },
             WarnOnReset = true,
+            WarnAboutOriginalIconMigration = true,
             LastComparison = Run.PersonalBestComparisonName,
             RaceViewer = new SRLRaceViewer(),
             AgreedToSRLRules = false,

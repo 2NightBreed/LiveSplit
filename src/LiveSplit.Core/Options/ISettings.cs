@@ -17,6 +17,7 @@ public interface ISettings : ICloneable
     int HcpNBestRuns { get; set; }
     double SegmentPercentile { get; set; }
     bool WarnOnReset { get; set; }
+    bool WarnAboutOriginalIconMigration { get; set; }
     bool SimpleSumOfBest { get; set; }
     int RefreshRate { get; set; }
     int ServerPort { get; set; }

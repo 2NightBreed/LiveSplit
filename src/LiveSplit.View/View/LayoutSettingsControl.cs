@@ -22,6 +22,7 @@ public partial class LayoutSettingsControl : UserControl
 
     private Image originalBackgroundImage { get; set; }
     private List<Image> originalBackgroundImages { get; set; }
+    private Image originalSplitIcon { get; set; }
 
     public string TimerFont => SettingsHelper.FormatFont(Settings.TimerFont);
     public string MainFont => SettingsHelper.FormatFont(Settings.TimesFont);
@@ -79,6 +80,7 @@ public partial class LayoutSettingsControl : UserControl
         cmbBackgroundType.SelectedItem = GetBackgroundTypeString(Settings.BackgroundType);
         originalBackgroundImage = Settings.BackgroundImage;
         originalBackgroundImages = Settings.BackgroundImages;
+        originalSplitIcon = Settings.SplitIcon;
 
         chkTransparentBackground.CheckedChanged += chkTransparentBackground_CheckedChanged;
         chkTransparentBlurBackground.CheckedChanged += chkTransparentBlurBackground_CheckedChanged;
@@ -93,6 +95,7 @@ public partial class LayoutSettingsControl : UserControl
             BackgroundType.Blur => "Blur",
             BackgroundType.Image => "Image",
             BackgroundType.Slideshow => "Slideshow",
+            BackgroundType.SplitIcons => "Split Icons",
             _ => "Solid Color",
         };
     }
@@ -100,22 +103,26 @@ public partial class LayoutSettingsControl : UserControl
     private void cmbGradientType_SelectedIndexChanged(object sender, EventArgs e)
     {
         string selectedItem = cmbBackgroundType.SelectedItem.ToString();
-        btnBackground.Visible = selectedItem is not "Solid Color" and not "Blur" and not "Image" and not "Slideshow";
-        btnBackground2.Visible = selectedItem != "Blur";
+        btnBackground.Visible = selectedItem is not "Solid Color" and not "Blur" and not "Image" and not "Slideshow" and not "Split Icons";
+        btnBackground2.Visible = selectedItem is not "Blur" and not "Split Icons";
         btnBackground2.DataBindings.Clear();
-        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = selectedItem is "Image" or "Slideshow";
+        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
         lblSlideshowTiming.Enabled = nmcSlideshowTiming.Enabled = chkRandomizeSlideshow.Enabled = selectedItem == "Slideshow";
         UpdateTransparencyOptionsEnabled();
-        if (selectedItem is "Image" or "Slideshow")
+        if (selectedItem is "Image" or "Slideshow" or "Split Icons")
         {
             Image backgroundImage = selectedItem == "Image"
                 ? Settings.BackgroundImage
-                : Settings.BackgroundImages.Count > 0 ? Settings.BackgroundImages[0] : null;
+                : selectedItem == "Slideshow" && Settings.BackgroundImages.Count > 0 ? Settings.BackgroundImages[0] : null;
 
             btnBackground2.BackgroundImage = backgroundImage;
             btnBackground2.BackColor = Color.Transparent;
-            lblBackground.Text = T((selectedItem == "Image" ? "Image" : "Image(s)") + ":");
-            chkGrayscaleImage.Text = T(selectedItem == "Image" ? "Grayscale Image" : "Grayscale Image(s)");
+
+            var backgroundText = selectedItem == "Image" ? "Image" : selectedItem == "Slideshow" ? "Image(s)" : "Split Icon";
+            lblBackground.Text = T(backgroundText + ":");
+
+            var grayscaleText = selectedItem == "Image" ? "Grayscale Image" : selectedItem == "Slideshow" ? "Grayscale Image(s)" : "Grayscale Split Icons";
+            chkGrayscaleImage.Text = T(grayscaleText);
         }
         else
         {
@@ -310,7 +317,7 @@ public partial class LayoutSettingsControl : UserControl
 
     private void UpdateTransparencyOptionsEnabled()
     {
-        bool supportsTransparency = cmbBackgroundType.SelectedItem is "Horizontal Gradient" or "Vertical Gradient" or "Blur" or "Image" or "Slideshow";
+        bool supportsTransparency = cmbBackgroundType.SelectedItem is "Horizontal Gradient" or "Vertical Gradient" or "Blur" or "Image" or "Slideshow" or "Split Icons";
         chkTransparentBackground.Enabled = supportsTransparency && !chkTransparentBlurBackground.Checked;
         chkTransparentBlurBackground.Enabled = supportsTransparency && !chkTransparentBackground.Checked;
     }

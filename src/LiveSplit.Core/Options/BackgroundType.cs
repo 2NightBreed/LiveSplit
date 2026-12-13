@@ -2,5 +2,5 @@
 
 public enum BackgroundType
 {
-    SolidColor, VerticalGradient, HorizontalGradient, Blur, Image, Slideshow
+    SolidColor, VerticalGradient, HorizontalGradient, Blur, Image, Slideshow, SplitIcons
 }

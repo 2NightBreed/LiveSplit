@@ -39,6 +39,7 @@ public class StandardLayoutSettingsFactory : ILayoutSettingsFactory
             BackgroundImage = null,
             BackgroundImages = [],
             SlideshowTiming = 5,
+            SplitIcon = null,
             GrayscaleImage = false,
             RandomizeSlideshow = false,
             ImageOpacity = 1f,

@@ -84,6 +84,14 @@ public class XMLRunSaver : IRunSaver
 
             CreateSetting(document, splitElement, "Name", segment.Name);
             CreateSetting(document, splitElement, "Icon", segment.Icon);
+            if (!string.IsNullOrEmpty(segment.OriginalIconPath))
+            {
+                CreateSetting(document, splitElement, "OriginalIconPath", segment.OriginalIconPath);
+            }
+            else
+            {
+                CreateSetting(document, splitElement, "OriginalIcon", segment.OriginalIcon);
+            }
             if (segment.LastSubsplitIcon != null)
             {
                 CreateSetting(document, splitElement, "LastSubsplitIcon", segment.LastSubsplitIcon);

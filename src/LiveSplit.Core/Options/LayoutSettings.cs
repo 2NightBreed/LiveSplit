@@ -28,6 +28,7 @@ public class LayoutSettings : ICloneable
 
     public Image BackgroundImage { get; set; }
     public List<Image> BackgroundImages { get; set; }
+    public Image SplitIcon { get; set; }
     public int SlideshowTiming { get; set; }
     public bool GrayscaleImage { get; set; }
     public bool RandomizeSlideshow { get; set; }
@@ -88,6 +89,7 @@ public class LayoutSettings : ICloneable
         TransparentBlurBackground = settings.TransparentBlurBackground;
         BackgroundImage = settings.BackgroundImage;
         BackgroundImages = settings.BackgroundImages;
+        SplitIcon = settings.SplitIcon;
         SlideshowTiming = settings.SlideshowTiming;
         GrayscaleImage = settings.GrayscaleImage;
         RandomizeSlideshow = settings.RandomizeSlideshow;

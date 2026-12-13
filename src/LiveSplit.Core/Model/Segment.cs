@@ -10,6 +10,8 @@ namespace LiveSplit.Model;
 public class Segment : ISegment
 {
     public Image Icon { get; set; }
+    public Image OriginalIcon { get; set; }
+    public string OriginalIconPath { get; set; }
     public Image LastSubsplitIcon { get; set; }
     public string Name { get; set; }
     public bool IsLastSubSplit => Name.StartsWith("{");
@@ -49,6 +51,8 @@ public class Segment : ISegment
             BestSegmentTime = BestSegmentTime,
             SplitTime = SplitTime,
             Icon = Icon,
+            OriginalIcon = OriginalIcon,
+            OriginalIconPath = OriginalIconPath,
             LastSubsplitIcon = LastSubsplitIcon,
             SegmentHistory = newSegmentHistory,
             CustomVariableValues = CustomVariableValues.ToDictionary(x => x.Key, x => x.Value),

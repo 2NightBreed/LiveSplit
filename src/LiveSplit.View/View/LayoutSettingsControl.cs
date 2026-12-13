@@ -326,4 +326,9 @@ public partial class LayoutSettingsControl : UserControl
         chkTransparentBackground.Enabled = supportsTransparency && !chkTransparentBlurBackground.Checked;
         chkTransparentBlurBackground.Enabled = supportsTransparency && !chkTransparentBackground.Checked;
     }
+
+    private void trkImageOpacity_ValueChanged(object sender, EventArgs e)
+    {
+        lblImageOpacity.Text = $"{T("Image Opacity: ")} {trkImageOpacity.Value}";
+    }
 }

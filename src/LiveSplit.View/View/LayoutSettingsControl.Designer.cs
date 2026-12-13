@@ -743,8 +743,8 @@
             // tableLayoutPanel3
             // 
             this.tableLayoutPanel3.ColumnCount = 6;
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 91F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 75F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 110F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 29F));
             this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 29F));
             this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 93F));
@@ -792,14 +792,15 @@
             // 
             this.tableLayoutPanel3.SetColumnSpan(this.trkImageOpacity, 3);
             this.trkImageOpacity.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.trkImageOpacity.Location = new System.Drawing.Point(94, 61);
+            this.trkImageOpacity.Location = new System.Drawing.Point(113, 61);
             this.trkImageOpacity.Maximum = 100;
             this.trkImageOpacity.Minimum = 5;
             this.trkImageOpacity.Name = "trkImageOpacity";
-            this.trkImageOpacity.Size = new System.Drawing.Size(127, 23);
+            this.trkImageOpacity.Size = new System.Drawing.Size(108, 23);
             this.trkImageOpacity.TabIndex = 3;
             this.trkImageOpacity.TickStyle = System.Windows.Forms.TickStyle.None;
             this.trkImageOpacity.Value = 5;
+            this.trkImageOpacity.ValueChanged += new System.EventHandler(this.trkImageOpacity_ValueChanged);
             // 
             // cmbBackgroundType
             // 
@@ -827,7 +828,7 @@
             this.lblBackground.AutoSize = true;
             this.lblBackground.Location = new System.Drawing.Point(3, 8);
             this.lblBackground.Name = "lblBackground";
-            this.lblBackground.Size = new System.Drawing.Size(85, 13);
+            this.lblBackground.Size = new System.Drawing.Size(104, 13);
             this.lblBackground.TabIndex = 19;
             this.lblBackground.Text = "Color:";
             // 
@@ -864,7 +865,7 @@
             this.lblImageOpacity.AutoSize = true;
             this.lblImageOpacity.Location = new System.Drawing.Point(3, 66);
             this.lblImageOpacity.Name = "lblImageOpacity";
-            this.lblImageOpacity.Size = new System.Drawing.Size(85, 13);
+            this.lblImageOpacity.Size = new System.Drawing.Size(104, 13);
             this.lblImageOpacity.TabIndex = 20;
             this.lblImageOpacity.Text = "Image Opacity:";
             // 

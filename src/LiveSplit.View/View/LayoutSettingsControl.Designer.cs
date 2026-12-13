@@ -803,6 +803,7 @@
             this.trkBlur.Size = new System.Drawing.Size(127, 23);
             this.trkBlur.TabIndex = 4;
             this.trkBlur.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkBlur.ValueChanged += new System.EventHandler(this.trkBlur_ValueChanged);
             // 
             // trkImageOpacity
             // 

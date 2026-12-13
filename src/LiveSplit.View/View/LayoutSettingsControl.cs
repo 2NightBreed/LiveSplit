@@ -335,4 +335,9 @@ public partial class LayoutSettingsControl : UserControl
     {
         lblImageOpacity.Text = $"{T("Image Opacity: ")} {trkImageOpacity.Value}";
     }
+
+    private void trkBlur_ValueChanged(object sender, EventArgs e)
+    {
+        lblBlur.Text = $"{T("Image Blur: ")} {trkBlur.Value}";
+    }
 }

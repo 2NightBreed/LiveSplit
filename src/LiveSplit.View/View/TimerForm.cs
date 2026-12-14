@@ -77,6 +77,7 @@ public partial class TimerForm : Form
     private readonly System.Windows.Forms.Timer slideshowTimer;
     private readonly System.Windows.Forms.Timer backgroundFrameRefreshTimer;
     private readonly Dictionary<string, Image> originalIconCache = [];
+    private readonly Dictionary<string, Image> originalLastSubsplitIconCache = [];
     private const int BackgroundFrameRefreshInterval = 17;
     private bool randomizeSlideshow => Layout.Settings.RandomizeSlideshow && Layout.Settings.BackgroundImages.Count > 2;
     private Image blurredBackground { get; set; }
@@ -1964,30 +1965,63 @@ public partial class TimerForm : Form
         }
 
         ISegment split = CurrentState.Run[splitIndex];
-        if (!string.IsNullOrEmpty(split.OriginalIconPath))
+        bool showLastSubsplitIcon = Layout.Settings.ShowLastSubsplitIcons && split.IsLastSubSplit;
+        if (showLastSubsplitIcon)
         {
-            if (!originalIconCache.TryGetValue(split.OriginalIconPath, out Image originalIcon))
+            Image originalLastSubsplitIcon = GetOriginalIcon(split.OriginalLastSubsplitIconPath, originalLastSubsplitIconCache);
+            if (originalLastSubsplitIcon != null)
             {
-                try
-                {
-                    originalIcon = Image.FromFile(split.OriginalIconPath);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex);
-                    originalIcon = null;
-                }
-
-                originalIconCache.Add(split.OriginalIconPath, originalIcon);
+                return originalLastSubsplitIcon;
             }
 
-            if (originalIcon != null)
+            if (split.OriginalLastSubsplitIcon != null)
             {
-                return originalIcon;
+                return split.OriginalLastSubsplitIcon;
+            }
+
+            if (split.LastSubsplitIcon != null)
+            {
+                return split.LastSubsplitIcon;
+            }
+
+            if (Layout.Settings.LastSubsplitIcon != null)
+            {
+                return Layout.Settings.LastSubsplitIcon;
             }
         }
 
+        Image originalIcon = GetOriginalIcon(split.OriginalIconPath, originalIconCache);
+        if (originalIcon != null)
+        {
+            return originalIcon;
+        }
+
         return split.OriginalIcon ?? split.Icon ?? fallback;
+    }
+
+    private static Image GetOriginalIcon(string path, Dictionary<string, Image> cache)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        if (!cache.TryGetValue(path, out Image originalIcon))
+        {
+            try
+            {
+                originalIcon = Image.FromFile(path);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                originalIcon = null;
+            }
+
+            cache.Add(path, originalIcon);
+        }
+
+        return originalIcon;
     }
 
     private void ClearOriginalIconCache()
@@ -1998,6 +2032,16 @@ public partial class TimerForm : Form
         }
 
         originalIconCache.Clear();
+    }
+
+    private void ClearOriginalLastSubsplitIconCache()
+    {
+        foreach (Image image in originalLastSubsplitIconCache.Values)
+        {
+            image?.Dispose();
+        }
+
+        originalLastSubsplitIconCache.Clear();
     }
 
     private void CreateBakedBackground(Image backgroundImage)
@@ -2390,6 +2434,7 @@ public partial class TimerForm : Form
     private void SetRun(IRun run)
     {
         ClearOriginalIconCache();
+        ClearOriginalLastSubsplitIconCache();
 
         foreach (Image icon in CurrentState.Run.Select(x => x.Icon).Except(run.Select(x => x.Icon)))
         {
@@ -3351,6 +3396,7 @@ public partial class TimerForm : Form
         DeactivateAutoSplitter();
         Server.StopAll();
         ClearOriginalIconCache();
+        ClearOriginalLastSubsplitIconCache();
     }
 
     private bool SaveSettingsToDisk()

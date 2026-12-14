@@ -217,6 +217,8 @@ public class StandardFormatsRunFactory : IRunFactory
                 OriginalIcon = ParseImage(segment.OriginalIconPtr(), segment.OriginalIconLen()),
                 OriginalIconPath = segment.OriginalIconPath(),
                 LastSubsplitIcon = ParseImage(segment.LastSubsplitIconPtr(), segment.LastSubsplitIconLen()),
+                OriginalLastSubsplitIcon = ParseImage(segment.OriginalLastSubsplitIconPtr(), segment.OriginalLastSubsplitIconLen()),
+                OriginalLastSubsplitIconPath = segment.OriginalLastSubsplitIconPath(),
                 BestSegmentTime = ParseTime(segment.BestSegmentTime()),
             };
 

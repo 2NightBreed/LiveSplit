@@ -29,8 +29,10 @@ public class LayoutSettings : ICloneable
     public Image BackgroundImage { get; set; }
     public List<Image> BackgroundImages { get; set; }
     public Image SplitIcon { get; set; }
+    public Image LastSubsplitIcon { get; set; }
     public int SlideshowTiming { get; set; }
     public bool GrayscaleImage { get; set; }
+    public bool ShowLastSubsplitIcons { get; set; }
     public bool RandomizeSlideshow { get; set; }
     public float ImageOpacity { get; set; }
     public float ImageBlur { get; set; }
@@ -90,9 +92,11 @@ public class LayoutSettings : ICloneable
         BackgroundImage = settings.BackgroundImage;
         BackgroundImages = settings.BackgroundImages;
         SplitIcon = settings.SplitIcon;
+        LastSubsplitIcon = settings.LastSubsplitIcon;
         SlideshowTiming = settings.SlideshowTiming;
         GrayscaleImage = settings.GrayscaleImage;
         RandomizeSlideshow = settings.RandomizeSlideshow;
+        ShowLastSubsplitIcons = settings.ShowLastSubsplitIcons;
         ImageOpacity = settings.ImageOpacity;
         ImageBlur = settings.ImageBlur;
         AllowResizing = settings.AllowResizing;

@@ -91,6 +91,7 @@
             this.nmcSlideshowTiming = new System.Windows.Forms.NumericUpDown();
             this.chkGrayscaleImage = new System.Windows.Forms.CheckBox();
             this.chkRandomizeSlideshow = new System.Windows.Forms.CheckBox();
+            this.chkShowLastSubsplitIcons = new System.Windows.Forms.CheckBox();
             this.chkBestSegments = new System.Windows.Forms.CheckBox();
             this.chkMousePassThroughWhileRunning = new System.Windows.Forms.CheckBox();
             this.chkAlwaysOnTop = new System.Windows.Forms.CheckBox();
@@ -761,6 +762,7 @@
             this.tableLayoutPanel3.Controls.Add(this.nmcSlideshowTiming, 2, 3);
             this.tableLayoutPanel3.Controls.Add(this.chkGrayscaleImage, 4, 3);
             this.tableLayoutPanel3.Controls.Add(this.chkRandomizeSlideshow, 0, 4);
+            this.tableLayoutPanel3.Controls.Add(this.chkShowLastSubsplitIcons, 4, 4);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel3.Location = new System.Drawing.Point(3, 16);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
@@ -961,6 +963,19 @@
             this.chkRandomizeSlideshow.Text = "Randomize Slideshow";
             this.chkRandomizeSlideshow.UseVisualStyleBackColor = true;
             // 
+            // chkShowLastSubsplitIcons
+            // 
+            this.chkShowLastSubsplitIcons.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.chkShowLastSubsplitIcons.AutoSize = true;
+            this.tableLayoutPanel3.SetColumnSpan(this.chkShowLastSubsplitIcons, 2);
+            this.chkShowLastSubsplitIcons.Location = new System.Drawing.Point(231, 122);
+            this.chkShowLastSubsplitIcons.Margin = new System.Windows.Forms.Padding(7, 3, 3, 3);
+            this.chkShowLastSubsplitIcons.Name = "chkShowLastSubsplitIcons";
+            this.chkShowLastSubsplitIcons.Size = new System.Drawing.Size(216, 17);
+            this.chkShowLastSubsplitIcons.TabIndex = 28;
+            this.chkShowLastSubsplitIcons.Text = "Show Last Subsplit Icons";
+            this.chkShowLastSubsplitIcons.UseVisualStyleBackColor = true;
+            // 
             // chkBestSegments
             // 
             this.chkBestSegments.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
@@ -1098,5 +1113,6 @@
         private System.Windows.Forms.NumericUpDown nmcSlideshowTiming;
         private System.Windows.Forms.CheckBox chkGrayscaleImage;
         private System.Windows.Forms.CheckBox chkRandomizeSlideshow;
+        private System.Windows.Forms.CheckBox chkShowLastSubsplitIcons;
     }
 }

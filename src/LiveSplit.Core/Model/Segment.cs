@@ -13,6 +13,8 @@ public class Segment : ISegment
     public Image OriginalIcon { get; set; }
     public string OriginalIconPath { get; set; }
     public Image LastSubsplitIcon { get; set; }
+    public Image OriginalLastSubsplitIcon { get; set; }
+    public string OriginalLastSubsplitIconPath { get; set; }
     public string Name { get; set; }
     public bool IsLastSubSplit => Name.StartsWith("{");
     public Time PersonalBestSplitTime
@@ -54,6 +56,8 @@ public class Segment : ISegment
             OriginalIcon = OriginalIcon,
             OriginalIconPath = OriginalIconPath,
             LastSubsplitIcon = LastSubsplitIcon,
+            OriginalLastSubsplitIcon = OriginalLastSubsplitIcon,
+            OriginalLastSubsplitIconPath = OriginalLastSubsplitIconPath,
             SegmentHistory = newSegmentHistory,
             CustomVariableValues = CustomVariableValues.ToDictionary(x => x.Key, x => x.Value),
             Comparisons = (IComparisons)Comparisons.Clone()

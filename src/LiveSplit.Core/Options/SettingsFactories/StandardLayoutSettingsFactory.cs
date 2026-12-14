@@ -42,6 +42,7 @@ public class StandardLayoutSettingsFactory : ILayoutSettingsFactory
             SplitIcon = null,
             LastSubsplitIcon = null,
             GrayscaleImage = false,
+            ScaleImagesToFit = false,
             RandomizeSlideshow = false,
             ShowLastSubsplitIcons = false,
             ImageOpacity = 1f,

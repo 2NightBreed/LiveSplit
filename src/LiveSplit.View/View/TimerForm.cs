@@ -66,6 +66,7 @@ public partial class TimerForm : Form
     private bool previousTransparentBackground { get; set; }
     private bool previousTransparentBlurBackground { get; set; }
     private bool previousGrayscale { get; set; }
+    private bool previousScaleImagesToFit { get; set; }
     private Image backgroundAnimationSource { get; set; }
     private Image animatedBackground { get; set; }
     private int backgroundAnimationFrame;
@@ -1724,7 +1725,8 @@ public partial class TimerForm : Form
                     || Layout.Settings.ImageBlur != previousBlur
                     || Layout.Settings.TransparentBackground != previousTransparentBackground
                     || Layout.Settings.TransparentBlurBackground != previousTransparentBlurBackground
-                    || Layout.Settings.GrayscaleImage != previousGrayscale;
+                    || Layout.Settings.GrayscaleImage != previousGrayscale
+                    || Layout.Settings.ScaleImagesToFit != previousScaleImagesToFit;
                 bool animationFrameReady = Volatile.Read(ref backgroundFrameInvalidationPending) == 0;
                 if (backgroundSettingsChanged
                     || (animatedBackground != null && animationFrame != bakedBackgroundAnimationFrame && animationFrameReady))
@@ -2082,16 +2084,45 @@ public partial class TimerForm : Form
                 image = blurredBackground;
             }
 
-            float croppedWidth = image.Width;
-            float croppedHeight = image.Height;
+            float drawWidth = Width;
+            float drawHeight = Height;
+            float drawX = 0;
+            float drawY = 0;
+            float sourceX = 0;
+            float sourceY = 0;
+            float sourceWidth = image.Width;
+            float sourceHeight = image.Height;
 
-            if (image.Width / (float)image.Height > Width / (float)Height)
+            if (Layout.Settings.ScaleImagesToFit)
             {
-                croppedWidth = image.Height * (Width / (float)Height);
+                drawWidth = Width;
+                drawHeight = Width * image.Height / (float)image.Width;
+
+                if (drawHeight > Height)
+                {
+                    drawWidth = Height * image.Width / (float)image.Height;
+                    drawHeight = Height;
+                }
+
+                drawX = (Width - drawWidth) / 2;
+                drawY = (Height - drawHeight) / 2;
             }
             else
             {
-                croppedHeight = image.Width * (Height / (float)Width);
+                sourceWidth = image.Width;
+                sourceHeight = image.Height;
+
+                if (image.Width / (float)image.Height > Width / (float)Height)
+                {
+                    sourceWidth = image.Height * (Width / (float)Height);
+                }
+                else
+                {
+                    sourceHeight = image.Width * (Height / (float)Width);
+                }
+
+                sourceX = (image.Width - sourceWidth) / 2;
+                sourceY = (image.Height - sourceHeight) / 2;
             }
 
             Bitmap bitmap = bakedBackground as Bitmap;
@@ -2119,11 +2150,11 @@ public partial class TimerForm : Form
 
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.DrawImage(image,
-                        new Rectangle(0, 0, Width, Height),
-                        (image.Width - croppedWidth) / 2,
-                        (image.Height - croppedHeight) / 2,
-                        croppedWidth,
-                        croppedHeight,
+                        Rectangle.Round(new RectangleF(drawX, drawY, drawWidth, drawHeight)),
+                        sourceX,
+                        sourceY,
+                        sourceWidth,
+                        sourceHeight,
                         GraphicsUnit.Pixel,
                         attributes);
                 }
@@ -2149,6 +2180,7 @@ public partial class TimerForm : Form
             previousTransparentBackground = Layout.Settings.TransparentBackground;
             previousTransparentBlurBackground = Layout.Settings.TransparentBlurBackground;
             previousGrayscale = grayscale;
+            previousScaleImagesToFit = Layout.Settings.ScaleImagesToFit;
         }
         finally
         {

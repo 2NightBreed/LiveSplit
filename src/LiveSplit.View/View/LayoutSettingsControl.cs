@@ -51,6 +51,7 @@ public partial class LayoutSettingsControl : UserControl
         chkTransparentBackground.DataBindings.Add("Checked", Settings, "TransparentBackground", false, DataSourceUpdateMode.OnPropertyChanged);
         chkTransparentBlurBackground.DataBindings.Add("Checked", Settings, "TransparentBlurBackground", false, DataSourceUpdateMode.OnPropertyChanged);
         chkGrayscaleImage.DataBindings.Add("Checked", Settings, "GrayscaleImage", false, DataSourceUpdateMode.OnPropertyChanged);
+        chkScaleImagesToFit.DataBindings.Add("Checked", Settings, "ScaleImagesToFit", false, DataSourceUpdateMode.OnPropertyChanged);
         chkRandomizeSlideshow.DataBindings.Add("Checked", Settings, "RandomizeSlideshow", false, DataSourceUpdateMode.OnPropertyChanged);
         chkShowLastSubsplitIcons.DataBindings.Add("Checked", Settings, "ShowLastSubsplitIcons", false, DataSourceUpdateMode.OnPropertyChanged);
         btnTextColor.DataBindings.Add("BackColor", Settings, "TextColor", false, DataSourceUpdateMode.OnPropertyChanged);
@@ -109,7 +110,7 @@ public partial class LayoutSettingsControl : UserControl
         btnBackground.Visible = selectedItem is not "Solid Color" and not "Transparent" and not "Image" and not "Slideshow" and not "Split Icons";
         btnBackground2.Visible = selectedItem is not "Transparent" and not "Split Icons";
         btnBackground2.DataBindings.Clear();
-        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
+        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = chkScaleImagesToFit.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
         chkShowLastSubsplitIcons.Enabled = selectedItem == "Split Icons";
         lblSlideshowTiming.Enabled = nmcSlideshowTiming.Enabled = chkRandomizeSlideshow.Enabled = selectedItem == "Slideshow";
         UpdateTransparencyOptionsEnabled();

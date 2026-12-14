@@ -53,6 +53,7 @@ public class XMLLayoutFactory : ILayoutFactory
             ShowLastSubsplitIcons = SettingsHelper.ParseBool(element["ShowLastSubsplitIcons"], false),
             RandomizeSlideshow = SettingsHelper.ParseBool(element["RandomizeSlideshow"], false),
             GrayscaleImage = SettingsHelper.ParseBool(element["GrayscaleImage"], false),
+            ScaleImagesToFit = SettingsHelper.ParseBool(element["ScaleImagesToFit"], false),
         };
 
         if (version >= new Version(1, 3))

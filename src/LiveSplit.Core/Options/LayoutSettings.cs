@@ -32,6 +32,7 @@ public class LayoutSettings : ICloneable
     public Image LastSubsplitIcon { get; set; }
     public int SlideshowTiming { get; set; }
     public bool GrayscaleImage { get; set; }
+    public bool ScaleImagesToFit { get; set; }
     public bool ShowLastSubsplitIcons { get; set; }
     public bool RandomizeSlideshow { get; set; }
     public float ImageOpacity { get; set; }
@@ -95,6 +96,7 @@ public class LayoutSettings : ICloneable
         LastSubsplitIcon = settings.LastSubsplitIcon;
         SlideshowTiming = settings.SlideshowTiming;
         GrayscaleImage = settings.GrayscaleImage;
+        ScaleImagesToFit = settings.ScaleImagesToFit;
         RandomizeSlideshow = settings.RandomizeSlideshow;
         ShowLastSubsplitIcons = settings.ShowLastSubsplitIcons;
         ImageOpacity = settings.ImageOpacity;

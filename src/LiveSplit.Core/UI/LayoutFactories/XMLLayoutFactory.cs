@@ -50,8 +50,9 @@ public class XMLLayoutFactory : ILayoutFactory
             TransparentBackground = SettingsHelper.ParseBool(element["TransparentBackground"], false),
             TransparentBlurBackground = SettingsHelper.ParseBool(element["TransparentBlurBackground"], false),
             SlideshowTiming = SettingsHelper.ParseInt(element["SlideshowTiming"], 5),
-            GrayscaleImage = SettingsHelper.ParseBool(element["GrayscaleImage"], false),
+            ShowLastSubsplitIcons = SettingsHelper.ParseBool(element["ShowLastSubsplitIcons"], false),
             RandomizeSlideshow = SettingsHelper.ParseBool(element["RandomizeSlideshow"], false),
+            GrayscaleImage = SettingsHelper.ParseBool(element["GrayscaleImage"], false),
         };
 
         if (version >= new Version(1, 3))

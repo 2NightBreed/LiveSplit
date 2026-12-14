@@ -41,8 +41,10 @@ public class XMLLayoutSaver : ILayoutSaver
         SettingsHelper.CreateSetting(document, element, "BackgroundImages", settings.BackgroundImages) ^
         SettingsHelper.CreateSetting(document, element, "SlideshowTiming", settings.SlideshowTiming) ^
         SettingsHelper.CreateSetting(document, element, "SplitIcon", settings.SplitIcon) ^
+        SettingsHelper.CreateSetting(document, element, "LastSubsplitIcon", settings.LastSubsplitIcon) ^
         SettingsHelper.CreateSetting(document, element, "GrayscaleImage", settings.GrayscaleImage) ^
         SettingsHelper.CreateSetting(document, element, "RandomizeSlideshow", settings.RandomizeSlideshow) ^
+        SettingsHelper.CreateSetting(document, element, "ShowLastSubsplitIcons", settings.ShowLastSubsplitIcons) ^
         SettingsHelper.CreateSetting(document, element, "ImageOpacity", settings.ImageOpacity) ^
         SettingsHelper.CreateSetting(document, element, "ImageBlur", settings.ImageBlur) ^
         SettingsHelper.CreateSetting(document, element, "Opacity", settings.Opacity) ^

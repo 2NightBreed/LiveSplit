@@ -1429,7 +1429,11 @@ public partial class RunEditorDialog : Form
                 {
                     ImagesToDispose.Add(oldImage);
                 }
-                if (!isLastSubsplitIcon && Run[rowIndex].OriginalIcon != null)
+                if (isLastSubsplitIcon && Run[rowIndex].OriginalLastSubsplitIcon != null)
+                {
+                    ImagesToDispose.Add(Run[rowIndex].OriginalLastSubsplitIcon);
+                }
+                else if (!isLastSubsplitIcon && Run[rowIndex].OriginalIcon != null)
                 {
                     ImagesToDispose.Add(Run[rowIndex].OriginalIcon);
                 }
@@ -1437,6 +1441,8 @@ public partial class RunEditorDialog : Form
                 if (isLastSubsplitIcon)
                 {
                     Run[rowIndex].LastSubsplitIcon = image;
+                    Run[rowIndex].OriginalLastSubsplitIcon = (Image)image.Clone();
+                    Run[rowIndex].OriginalLastSubsplitIconPath = fileName;
                 }
                 else
                 {
@@ -1848,8 +1854,14 @@ public partial class RunEditorDialog : Form
                     {
                         ImagesToDispose.Add(Run[selectedCell.RowIndex].LastSubsplitIcon);
                     }
+                    if (Run[selectedCell.RowIndex].OriginalLastSubsplitIcon != null)
+                    {
+                        ImagesToDispose.Add(Run[selectedCell.RowIndex].OriginalLastSubsplitIcon);
+                    }
 
                     Run[selectedCell.RowIndex].LastSubsplitIcon = null;
+                    Run[selectedCell.RowIndex].OriginalLastSubsplitIcon = null;
+                    Run[selectedCell.RowIndex].OriginalLastSubsplitIconPath = null;
                     RaiseRunEdited();
                 }
                 else
@@ -1980,6 +1992,10 @@ public partial class RunEditorDialog : Form
             if (Run[selectedIndex].LastSubsplitIcon != null)
             {
                 ImagesToDispose.Add(Run[selectedIndex].LastSubsplitIcon);
+            }
+            if (Run[selectedIndex].OriginalLastSubsplitIcon != null)
+            {
+                ImagesToDispose.Add(Run[selectedIndex].OriginalLastSubsplitIcon);
             }
 
             SegmentList.RemoveAt(selectedIndex);

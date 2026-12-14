@@ -11,6 +11,8 @@ public interface ISegment : ICloneable
     Image OriginalIcon { get; set; }
     string OriginalIconPath { get; set; }
     Image LastSubsplitIcon { get; set; }
+    Image OriginalLastSubsplitIcon { get; set; }
+    string OriginalLastSubsplitIconPath { get; set; }
     string Name { get; set; }
     bool IsLastSubSplit { get; }
     Time PersonalBestSplitTime { get; set; }

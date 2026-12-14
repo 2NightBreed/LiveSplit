@@ -23,6 +23,7 @@ public partial class LayoutSettingsControl : UserControl
     private Image originalBackgroundImage { get; set; }
     private List<Image> originalBackgroundImages { get; set; }
     private Image originalSplitIcon { get; set; }
+    private Image originalLastSubsplitIcon { get; set; }
 
     public string TimerFont => SettingsHelper.FormatFont(Settings.TimerFont);
     public string MainFont => SettingsHelper.FormatFont(Settings.TimesFont);
@@ -51,6 +52,7 @@ public partial class LayoutSettingsControl : UserControl
         chkTransparentBlurBackground.DataBindings.Add("Checked", Settings, "TransparentBlurBackground", false, DataSourceUpdateMode.OnPropertyChanged);
         chkGrayscaleImage.DataBindings.Add("Checked", Settings, "GrayscaleImage", false, DataSourceUpdateMode.OnPropertyChanged);
         chkRandomizeSlideshow.DataBindings.Add("Checked", Settings, "RandomizeSlideshow", false, DataSourceUpdateMode.OnPropertyChanged);
+        chkShowLastSubsplitIcons.DataBindings.Add("Checked", Settings, "ShowLastSubsplitIcons", false, DataSourceUpdateMode.OnPropertyChanged);
         btnTextColor.DataBindings.Add("BackColor", Settings, "TextColor", false, DataSourceUpdateMode.OnPropertyChanged);
         btnBackground.DataBindings.Add("BackColor", Settings, "BackgroundColor", false, DataSourceUpdateMode.OnPropertyChanged);
         btnBackground2.DataBindings.Add("BackColor", Settings, "BackgroundColor2", false, DataSourceUpdateMode.OnPropertyChanged);
@@ -81,6 +83,7 @@ public partial class LayoutSettingsControl : UserControl
         originalBackgroundImage = Settings.BackgroundImage;
         originalBackgroundImages = Settings.BackgroundImages;
         originalSplitIcon = Settings.SplitIcon;
+        originalLastSubsplitIcon = Settings.LastSubsplitIcon;
 
         chkTransparentBackground.CheckedChanged += chkTransparentBackground_CheckedChanged;
         chkTransparentBlurBackground.CheckedChanged += chkTransparentBlurBackground_CheckedChanged;
@@ -107,6 +110,7 @@ public partial class LayoutSettingsControl : UserControl
         btnBackground2.Visible = selectedItem is not "Transparent" and not "Split Icons";
         btnBackground2.DataBindings.Clear();
         lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
+        chkShowLastSubsplitIcons.Enabled = selectedItem == "Split Icons";
         lblSlideshowTiming.Enabled = nmcSlideshowTiming.Enabled = chkRandomizeSlideshow.Enabled = selectedItem == "Slideshow";
         UpdateTransparencyOptionsEnabled();
         if (selectedItem is "Image" or "Slideshow" or "Split Icons")

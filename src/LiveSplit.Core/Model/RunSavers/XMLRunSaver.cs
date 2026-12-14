@@ -96,6 +96,14 @@ public class XMLRunSaver : IRunSaver
             {
                 CreateSetting(document, splitElement, "LastSubsplitIcon", segment.LastSubsplitIcon);
             }
+            if (!string.IsNullOrEmpty(segment.OriginalLastSubsplitIconPath))
+            {
+                CreateSetting(document, splitElement, "OriginalLastSubsplitIconPath", segment.OriginalLastSubsplitIconPath);
+            }
+            else
+            {
+                CreateSetting(document, splitElement, "OriginalLastSubsplitIcon", segment.OriginalLastSubsplitIcon);
+            }
 
             XmlElement splitTimes = document.CreateElement("SplitTimes");
             foreach (string comparison in run.CustomComparisons)

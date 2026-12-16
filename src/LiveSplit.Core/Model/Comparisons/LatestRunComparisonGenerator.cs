@@ -8,7 +8,7 @@ public class LatestRunComparisonGenerator : IComparisonGenerator
 {
     public IRun Run { get; set; }
     public const string ComparisonName = "Latest Run";
-    public const string ShortComparisonName = "Latest";
+    public const string ShortComparisonName = "Last";
     public string Name => ComparisonName;
 
     public LatestRunComparisonGenerator(IRun run)

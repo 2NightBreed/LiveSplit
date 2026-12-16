@@ -1,0 +1,14 @@
+{
+    "LiveSplit.Core": [
+        {
+            "Name": "Model",
+            "Settings": [
+                "LastSubsplitIcon",
+                "OriginalIcon",
+                "OriginalIconPath",
+                "OriginalLastSubsplitIcon",
+                "OriginalLastSubsplitIconPath"
+            ]
+        }
+    ]
+}

@@ -2662,6 +2662,32 @@ public partial class TimerForm : Form
         }
     }
 
+    private static string AddCustomSuffixToSavePath(string savePath)
+    {
+        const string customSuffix = " (custom)";
+
+        if (Path.GetFileNameWithoutExtension(savePath).EndsWith(customSuffix, StringComparison.Ordinal))
+        {
+            return savePath;
+        }
+
+        string extension = Path.GetExtension(savePath);
+        return savePath.Insert(savePath.Length - extension.Length, customSuffix);
+    }
+
+    private static string RemoveCustomSuffixFromSavePath(string savePath)
+    {
+        const string customSuffix = " (custom)";
+
+        if (!Path.GetFileNameWithoutExtension(savePath).EndsWith(customSuffix, StringComparison.Ordinal))
+        {
+            return savePath;
+        }
+
+        string extension = Path.GetExtension(savePath);
+        return savePath.Remove(savePath.Length - extension.Length - customSuffix.Length, customSuffix.Length);
+    }
+
     private bool SaveSplitsAs(bool promptPBMessage)
     {
         using var splitDialog = new SaveFileDialog();
@@ -2709,6 +2735,9 @@ public partial class TimerForm : Form
                 return SaveSplitsAs(promptPBMessage);
             }
         }
+
+        savePath = AddCustomSuffixToSavePath(savePath);
+        CurrentState.Run.FilePath = savePath;
 
         CurrentState.Run.FixSplits();
 
@@ -2806,6 +2835,9 @@ public partial class TimerForm : Form
                 return SaveLayoutAs();
             }
         }
+
+        savePath = AddCustomSuffixToSavePath(savePath);
+        Layout.FilePath = savePath;
 
         try
         {

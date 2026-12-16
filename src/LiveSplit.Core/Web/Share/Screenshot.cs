@@ -27,7 +27,7 @@ public class Screenshot : IRunUploadPlatform
     {
         try
         {
-            System.Drawing.Image image = screenShotFunction();
+            using System.Drawing.Image image = screenShotFunction();
 
             using var dialog = new SaveFileDialog();
             dialog.Filter = "PNG (*.png)|*.png|JPEG (*.jpeg)|*.jpeg|GIF (*.gif)|*.gif|Bitmap (*.bmp)|*.bmp|TIFF (*.tiff)|*.tiff|WMF (*.wmf)|*.wmf";

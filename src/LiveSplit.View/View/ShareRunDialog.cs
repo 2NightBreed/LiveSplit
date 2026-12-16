@@ -19,10 +19,11 @@ public partial class ShareRunDialog : Form
     public LiveSplitState State { get; set; }
     public ISettings Settings { get; set; }
     public Func<Image> ScreenShotFunction { get; set; }
+    public Func<Image> AllSplitsScreenShotFunction { get; set; }
 
     protected IRunUploadPlatform CurrentPlatform { get; set; }
 
-    public ShareRunDialog(LiveSplitState state, ISettings settings, Func<Image> screenShotFunction)
+    public ShareRunDialog(LiveSplitState state, ISettings settings, Func<Image> screenShotFunction, Func<Image> allSplitsScreenShotFunction)
     {
         State = state;
         if (State.CurrentPhase != TimerPhase.Ended)
@@ -40,6 +41,7 @@ public partial class ShareRunDialog : Form
         }
 
         ScreenShotFunction = screenShotFunction;
+        AllSplitsScreenShotFunction = allSplitsScreenShotFunction;
         Settings = settings;
         InitializeComponent();
     }
@@ -70,6 +72,7 @@ public partial class ShareRunDialog : Form
 
         cbxPlatform.Items.Add("Twitch");
         cbxPlatform.Items.Add("Screenshot");
+        cbxPlatform.Items.Add("All Splits Screenshot");
         cbxPlatform.Items.Add("Imgur");
         cbxPlatform.Items.Add("Excel");
 
@@ -79,7 +82,9 @@ public partial class ShareRunDialog : Form
 
     private void RefreshDescription()
     {
-        lblDescription.Text = T(CurrentPlatform.Description);
+        lblDescription.Text = T(cbxPlatform.SelectedItem.ToString() == "All Splits Screenshot"
+            ? "Sharing will save a screenshot of LiveSplit showing all splits."
+            : CurrentPlatform.Description);
     }
 
     private void cbxPlatform_SelectionChangeCommitted(object sender, EventArgs e)
@@ -90,6 +95,7 @@ public partial class ShareRunDialog : Form
             case "Bluesky": CurrentPlatform = Bluesky.Instance; break;
             case "Twitch": CurrentPlatform = Twitch.Instance; break;
             case "Screenshot": CurrentPlatform = Screenshot.Instance; break;
+            case "All Splits Screenshot": CurrentPlatform = Screenshot.Instance; break;
             case "Imgur": CurrentPlatform = Imgur.Instance; break;
             case "Excel": CurrentPlatform = Excel.Instance; break;
             case "Speedrun.com": CurrentPlatform = SpeedrunComRunUploadPlatform.Instance; break;
@@ -274,13 +280,16 @@ public partial class ShareRunDialog : Form
 
             bool runSubmitted = CurrentPlatform.SubmitRun(
                 Run,
-                ScreenShotFunction,
+                cbxPlatform.SelectedItem.ToString() == "All Splits Screenshot" ? AllSplitsScreenShotFunction : ScreenShotFunction,
                 State.CurrentTimingMethod,
                 notes);
 
             if (runSubmitted)
             {
-                MessageBox.Show(string.Format(T("Your run was successfully shared to {0}."), CurrentPlatform.PlatformName), T("Run Shared"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string platformName = cbxPlatform.SelectedItem.ToString() == "All Splits Screenshot"
+                    ? T("All Splits Screenshot")
+                    : CurrentPlatform.PlatformName;
+                MessageBox.Show(string.Format(T("Your run was successfully shared to {0}."), platformName), T("Run Shared"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
         }

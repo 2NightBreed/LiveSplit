@@ -27,6 +27,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -3622,12 +3623,258 @@ public partial class TimerForm : Form
         return image;
     }
 
+    private Image MakeFullScreenShot()
+    {
+        var state = (LiveSplitState)CurrentState.Clone();
+        ILayout clonedLayout = state.Layout;
+        LiveSplit.Options.LayoutSettings clonedStateLayoutSettings = state.LayoutSettings;
+        using var screenshotForm = new Form();
+        state.Form = screenshotForm;
+
+        using var layoutStream = new MemoryStream();
+        new XMLLayoutSaver().Save(Layout, layoutStream);
+        layoutStream.Position = 0;
+        var document = new XmlDocument();
+        document.Load(layoutStream);
+
+        XmlNodeList splitCounts = document.SelectNodes("/Layout/Components/Component/Settings/VisualSplitCount");
+        foreach (XmlNode splitCount in splitCounts)
+        {
+            int currentCount = int.Parse(splitCount.InnerText, CultureInfo.InvariantCulture);
+            splitCount.InnerText = Math.Max(currentCount, state.Run.Count).ToString(CultureInfo.InvariantCulture);
+        }
+
+        layoutStream.SetLength(0);
+        document.Save(layoutStream);
+        layoutStream.Position = 0;
+
+        ILayout screenshotLayout = new XMLLayoutFactory(layoutStream).Create(state);
+        state.Layout = screenshotLayout;
+        state.LayoutSettings = screenshotLayout.Settings;
+        List<UI.Components.IComponent> screenshotComponents = [.. screenshotLayout.Components];
+        var renderer = new ComponentRenderer
+        {
+            VisibleComponents = screenshotComponents
+        };
+        var invalidator = new Invalidator(screenshotForm);
+
+        try
+        {
+            renderer.CalculateOverallSize(screenshotLayout.Mode);
+
+            int width = screenshotLayout.Mode == LayoutMode.Vertical
+                ? Math.Max(1, Width)
+                : Math.Max(1, (int)Math.Ceiling(renderer.OverallSize));
+            int height = screenshotLayout.Mode == LayoutMode.Vertical
+                ? Math.Max(1, (int)Math.Ceiling(renderer.OverallSize))
+                : Math.Max(1, Height);
+
+            renderer.Update(invalidator, state, width, height, screenshotLayout.Mode);
+
+            using (var measurementImage = new Bitmap(width, height))
+            using (Graphics measurementGraphics = Graphics.FromImage(measurementImage))
+            using (var measurementRegion = new Region(new Rectangle(0, 0, width, height)))
+            {
+                renderer.Render(measurementGraphics, state, width, height, screenshotLayout.Mode, measurementRegion);
+            }
+
+            renderer.CalculateOverallSize(screenshotLayout.Mode);
+            width = screenshotLayout.Mode == LayoutMode.Vertical
+                ? Math.Max(1, Width)
+                : Math.Max(1, (int)Math.Ceiling(renderer.OverallSize));
+            height = screenshotLayout.Mode == LayoutMode.Vertical
+                ? Math.Max(1, (int)Math.Ceiling(renderer.OverallSize))
+                : Math.Max(1, Height);
+            renderer.Update(invalidator, state, width, height, screenshotLayout.Mode);
+
+            var image = new Bitmap(width, height);
+            try
+            {
+                using Graphics graphics = Graphics.FromImage(image);
+                graphics.CompositingMode = CompositingMode.SourceCopy;
+                graphics.FillRectangle(Brushes.Transparent, 0, 0, width, height);
+                graphics.CompositingMode = CompositingMode.SourceOver;
+                graphics.FillRectangle(Brushes.Black, 0, 0, width, height);
+
+                DrawFullScreenShotBackground(graphics, screenshotLayout.Settings, width, height);
+
+                graphics.TextRenderingHint = screenshotLayout.Settings.AntiAliasing
+                    ? TextRenderingHint.AntiAlias
+                    : TextRenderingHint.ClearTypeGridFit;
+                graphics.CompositingQuality = CompositingQuality.GammaCorrected;
+                graphics.InterpolationMode = InterpolationMode.Bilinear;
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.TranslateTransform(-0.5f, -0.5f);
+
+                using (var drawRegion = new Region(new Rectangle(0, 0, width, height)))
+                {
+                    renderer.Render(graphics, state, width, height, screenshotLayout.Mode, drawRegion);
+                }
+
+                return image;
+            }
+            catch
+            {
+                image.Dispose();
+                throw;
+            }
+        }
+        finally
+        {
+            foreach (UI.Components.IComponent component in screenshotComponents)
+            {
+                component.Dispose();
+            }
+
+            IEnumerable<Image> backgroundImages = new[]
+                {
+                    screenshotLayout.Settings.BackgroundImage,
+                    screenshotLayout.Settings.SplitIcon,
+                    screenshotLayout.Settings.LastSubsplitIcon
+                }
+                .Concat(screenshotLayout.Settings.BackgroundImages ?? [])
+                .Where(backgroundImage => backgroundImage != null)
+                .Distinct();
+            foreach (Image backgroundImage in backgroundImages)
+            {
+                backgroundImage.Dispose();
+            }
+
+            IEnumerable<Font> temporaryFonts = new[]
+                {
+                    clonedLayout.Settings.TimerFont,
+                    clonedLayout.Settings.TimesFont,
+                    clonedLayout.Settings.TextFont,
+                    clonedStateLayoutSettings.TimerFont,
+                    clonedStateLayoutSettings.TimesFont,
+                    clonedStateLayoutSettings.TextFont,
+                    screenshotLayout.Settings.TimerFont,
+                    screenshotLayout.Settings.TimesFont,
+                    screenshotLayout.Settings.TextFont
+                }
+                .Where(font => font != null)
+                .Distinct();
+            foreach (Font font in temporaryFonts)
+            {
+                font.Dispose();
+            }
+
+            IEnumerable<FontOverrides> temporaryFontOverrides = clonedLayout.LayoutComponents
+                .Concat(screenshotLayout.LayoutComponents)
+                .OfType<LayoutComponent>()
+                .Select(component => component.FontOverrides)
+                .Where(fontOverrides => fontOverrides != null)
+                .Distinct();
+            foreach (FontOverrides fontOverrides in temporaryFontOverrides)
+            {
+                fontOverrides.Dispose();
+            }
+
+            invalidator.Transform.Dispose();
+        }
+    }
+
+    private void DrawFullScreenShotBackground(Graphics graphics, LiveSplit.Options.LayoutSettings settings, int width, int height)
+    {
+        if (settings.BackgroundType is BackgroundType.Image or BackgroundType.Slideshow or BackgroundType.SplitIcons)
+        {
+            Image backgroundImage = GetBackgroundImage();
+            if (backgroundImage != null)
+            {
+                Image grayscaleImage = settings.GrayscaleImage
+                    ? LiveSplitStateHelper.ConvertImageToGrayscale(backgroundImage)
+                    : null;
+                Image imageToDraw = grayscaleImage ?? backgroundImage;
+                Image blurredImage = null;
+                try
+                {
+                    if (settings.ImageBlur > 0)
+                    {
+                        blurredImage = ImageBlur.Generate(imageToDraw, settings.ImageBlur * 10);
+                        imageToDraw = blurredImage;
+                    }
+
+                    float drawWidth = width;
+                    float drawHeight = height;
+                    float drawX = 0;
+                    float drawY = 0;
+                    float sourceX = 0;
+                    float sourceY = 0;
+                    float sourceWidth = imageToDraw.Width;
+                    float sourceHeight = imageToDraw.Height;
+
+                    if (settings.ScaleImagesToFit)
+                    {
+                        drawHeight = width * imageToDraw.Height / (float)imageToDraw.Width;
+                        if (drawHeight > height)
+                        {
+                            drawWidth = height * imageToDraw.Width / (float)imageToDraw.Height;
+                            drawHeight = height;
+                        }
+
+                        drawX = (width - drawWidth) / 2;
+                        drawY = (height - drawHeight) / 2;
+                    }
+                    else if (imageToDraw.Width / (float)imageToDraw.Height > width / (float)height)
+                    {
+                        sourceWidth = imageToDraw.Height * (width / (float)height);
+                        sourceX = (imageToDraw.Width - sourceWidth) / 2;
+                    }
+                    else
+                    {
+                        sourceHeight = imageToDraw.Width * (height / (float)width);
+                        sourceY = (imageToDraw.Height - sourceHeight) / 2;
+                    }
+
+                    using var attributes = new ImageAttributes();
+                    var colorMatrix = new ColorMatrix
+                    {
+                        Matrix33 = settings.ImageOpacity
+                    };
+                    attributes.SetColorMatrix(colorMatrix);
+                    graphics.DrawImage(
+                        imageToDraw,
+                        Rectangle.Round(new RectangleF(drawX, drawY, drawWidth, drawHeight)),
+                        sourceX,
+                        sourceY,
+                        sourceWidth,
+                        sourceHeight,
+                        GraphicsUnit.Pixel,
+                        attributes);
+                }
+                finally
+                {
+                    blurredImage?.Dispose();
+                    grayscaleImage?.Dispose();
+                }
+            }
+            else
+            {
+                using var brush = new SolidBrush(settings.BackgroundColor);
+                graphics.FillRectangle(brush, 0, 0, width, height);
+            }
+        }
+        else if ((settings.BackgroundColor != Color.Transparent
+            || (settings.BackgroundType != BackgroundType.SolidColor
+            && settings.BackgroundColor2 != Color.Transparent))
+            && settings.BackgroundType != BackgroundType.Blur)
+        {
+            using var brush = new LinearGradientBrush(
+                new PointF(0, 0),
+                settings.BackgroundType == BackgroundType.HorizontalGradient ? new PointF(width, 0) : new PointF(0, height),
+                settings.BackgroundColor,
+                settings.BackgroundType == BackgroundType.SolidColor ? settings.BackgroundColor : settings.BackgroundColor2);
+            graphics.FillRectangle(brush, 0, 0, width, height);
+        }
+    }
+
     private void shareMenuItem_Click(object sender, EventArgs e)
     {
         using var dialog = new ShareRunDialog(
             (LiveSplitState)CurrentState.Clone(),
             Settings,
-            MakeScreenShot);
+            MakeScreenShot,
+            MakeFullScreenShot);
         try
         {
             TopMost = false;

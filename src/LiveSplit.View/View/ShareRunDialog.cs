@@ -19,10 +19,11 @@ public partial class ShareRunDialog : Form
     public LiveSplitState State { get; set; }
     public ISettings Settings { get; set; }
     public Func<Image> ScreenShotFunction { get; set; }
+    public Func<Image> FullScreenShotFunction { get; set; }
 
     protected IRunUploadPlatform CurrentPlatform { get; set; }
 
-    public ShareRunDialog(LiveSplitState state, ISettings settings, Func<Image> screenShotFunction)
+    public ShareRunDialog(LiveSplitState state, ISettings settings, Func<Image> screenShotFunction, Func<Image> fullScreenShotFunction)
     {
         State = state;
         if (State.CurrentPhase != TimerPhase.Ended)
@@ -40,6 +41,7 @@ public partial class ShareRunDialog : Form
         }
 
         ScreenShotFunction = screenShotFunction;
+        FullScreenShotFunction = fullScreenShotFunction;
         Settings = settings;
         InitializeComponent();
     }
@@ -274,7 +276,7 @@ public partial class ShareRunDialog : Form
 
             bool runSubmitted = CurrentPlatform.SubmitRun(
                 Run,
-                ScreenShotFunction,
+                CurrentPlatform == Screenshot.Instance ? FullScreenShotFunction : ScreenShotFunction,
                 State.CurrentTimingMethod,
                 notes);
 

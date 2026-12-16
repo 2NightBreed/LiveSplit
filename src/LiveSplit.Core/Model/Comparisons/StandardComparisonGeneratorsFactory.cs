@@ -18,6 +18,7 @@ public class StandardComparisonGeneratorsFactory : IComparisonGeneratorsFactory
         AddShortComparisonName(PercentileComparisonGenerator.ComparisonName, PercentileComparisonGenerator.ShortComparisonName);
         AddShortComparisonName(LatestRunComparisonGenerator.ComparisonName, LatestRunComparisonGenerator.ShortComparisonName);
         AddShortComparisonName(HCPComparisonGenerator.ComparisonName, HCPComparisonGenerator.ShortComparisonName);
+        AddShortComparisonName(BestMainSegmentsComparisonGenerator.ComparisonName, BestMainSegmentsComparisonGenerator.ShortComparisonName);
     }
     public IEnumerable<IComparisonGenerator> Create(IRun run)
     {
@@ -36,6 +37,7 @@ public class StandardComparisonGeneratorsFactory : IComparisonGeneratorsFactory
         yield return new PercentileComparisonGenerator(run);
         yield return new LatestRunComparisonGenerator(run);
         yield return new HCPComparisonGenerator(run);
+        yield return new BestMainSegmentsComparisonGenerator(run);
         yield return new NoneComparisonGenerator(run);
     }
 }

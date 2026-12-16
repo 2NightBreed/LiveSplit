@@ -12,7 +12,20 @@ namespace LiveSplit.UI;
 
 public class SimpleLabel
 {
+    public sealed class TextSegment
+    {
+        public string Text { get; }
+        public Color Color { get; }
+
+        public TextSegment(string text, Color color)
+        {
+            Text = text ?? "";
+            Color = color;
+        }
+    }
+
     public string Text { get; set; }
+    public ICollection<TextSegment> TextSegments { get; set; }
     public ICollection<string> AlternateText { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
@@ -29,6 +42,7 @@ public class SimpleLabel
     public bool IsMonospaced { get; set; }
 
     private StringFormat Format { get; set; }
+    private readonly Dictionary<Color, SolidBrush> SegmentBrushes = new();
 
     public float ActualWidth { get; set; }
 
@@ -82,7 +96,7 @@ public class SimpleLabel
         {
             Alignment = HorizontalAlignment,
             LineAlignment = VerticalAlignment,
-            FormatFlags = StringFormatFlags.NoWrap,
+            FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces,
             Trimming = StringTrimming.EllipsisCharacter
         };
     }
@@ -95,7 +109,14 @@ public class SimpleLabel
         if (!IsMonospaced)
         {
             string actualText = CalculateAlternateText(g, Width);
-            DrawText(actualText, g, X, Y, Width, Height, Format);
+            if (TextSegments == null)
+            {
+                DrawText(actualText, g, X, Y, Width, Height, Format);
+            }
+            else
+            {
+                DrawTextSegments(actualText, g);
+            }
         }
         else
         {
@@ -126,7 +147,8 @@ public class SimpleLabel
                     ? measurement
                     : MeasureCharacterActualWidth(curChar.ToString(), g);
 
-                DrawText(curChar.ToString(), g, X + offset - (curOffset / 2f), Y, curOffset * 2f, Height, monoFormat);
+                DrawText(curChar.ToString(), g, X + offset - (curOffset / 2f), Y, curOffset * 2f, Height, monoFormat,
+                    GetSegmentBrush(charIndex));
 
                 charIndex++;
                 offset += curOffset;
@@ -134,7 +156,122 @@ public class SimpleLabel
         }
     }
 
+    private void DrawTextSegments(string text, Graphics g)
+    {
+        var matches = new List<(int Index, int Length, Brush Brush)>();
+        foreach (TextSegment segment in TextSegments)
+        {
+            if (segment.Text.Length == 0)
+            {
+                continue;
+            }
+
+            int searchStart = 0;
+            while (searchStart < text.Length)
+            {
+                int index = text.IndexOf(segment.Text, searchStart, StringComparison.Ordinal);
+                if (index < 0)
+                {
+                    break;
+                }
+
+                matches.Add((index, segment.Text.Length, GetSegmentBrush(segment.Color)));
+                searchStart = index + segment.Text.Length;
+            }
+        }
+
+        var selectedMatches = matches
+            .OrderBy(match => match.Index)
+            .ThenByDescending(match => match.Length)
+            .Aggregate(
+                new List<(int Index, int Length, Brush Brush)>(),
+                (selected, match) =>
+                {
+                    if (selected.Count == 0 || match.Index >= selected[^1].Index + selected[^1].Length)
+                    {
+                        selected.Add(match);
+                    }
+
+                    return selected;
+                });
+
+        float textStart = HorizontalAlignment switch
+        {
+            StringAlignment.Center => X + (Width - ActualWidth) / 2f,
+            StringAlignment.Far => X + Width - ActualWidth,
+            _ => X
+        };
+        using var segmentFormat = new StringFormat
+        {
+            Alignment = StringAlignment.Near,
+            LineAlignment = VerticalAlignment,
+            FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces,
+            Trimming = StringTrimming.EllipsisCharacter
+        };
+
+        int textIndex = 0;
+        foreach ((int index, int length, Brush brush) in selectedMatches)
+        {
+            if (index > textIndex)
+            {
+                string unmatchedText = text[textIndex..index];
+                float unmatchedOffset = g.MeasureString(text[..textIndex], Font, 9999, segmentFormat).Width;
+                DrawText(unmatchedText, g, textStart + unmatchedOffset, Y, Width, Height, segmentFormat);
+            }
+
+            string matchedText = text[index..(index + length)];
+            float matchedOffset = g.MeasureString(text[..index], Font, 9999, segmentFormat).Width;
+            DrawText(matchedText, g, textStart + matchedOffset, Y, Width, Height, segmentFormat, brush);
+            textIndex = index + length;
+        }
+
+        if (textIndex < text.Length)
+        {
+            string unmatchedText = text[textIndex..];
+            float unmatchedOffset = g.MeasureString(text[..textIndex], Font, 9999, segmentFormat).Width;
+            DrawText(unmatchedText, g, textStart + unmatchedOffset, Y, Width, Height, segmentFormat);
+        }
+    }
+
+    private Brush GetSegmentBrush(int characterIndex)
+    {
+        if (TextSegments == null)
+        {
+            return Brush;
+        }
+
+        int segmentStart = 0;
+        foreach (TextSegment segment in TextSegments)
+        {
+            int segmentEnd = segmentStart + segment.Text.Length;
+            if (characterIndex >= segmentStart && characterIndex < segmentEnd)
+            {
+                return GetSegmentBrush(segment.Color);
+            }
+
+            segmentStart = segmentEnd;
+        }
+
+        return Brush;
+    }
+
+    private Brush GetSegmentBrush(Color color)
+    {
+        if (!SegmentBrushes.TryGetValue(color, out SolidBrush segmentBrush))
+        {
+            segmentBrush = new SolidBrush(color);
+            SegmentBrushes.Add(color, segmentBrush);
+        }
+
+        return segmentBrush;
+    }
+
     private void DrawText(string text, Graphics g, float x, float y, float width, float height, StringFormat format)
+    {
+        DrawText(text, g, x, y, width, height, format, Brush);
+    }
+
+    private void DrawText(string text, Graphics g, float x, float y, float width, float height, StringFormat format, Brush brush)
     {
         if (text != null)
         {
@@ -156,7 +293,7 @@ public class SimpleLabel
 
                 gp.AddString(text, Font.FontFamily, (int)Font.Style, fontSize, new RectangleF(x, y, width, height), format);
                 g.DrawPath(outline, gp);
-                g.FillPath(Brush, gp);
+                g.FillPath(brush, gp);
             }
             else
             {
@@ -167,7 +304,7 @@ public class SimpleLabel
                     g.DrawString(text, Font, shadowBrush, new RectangleF(x + 2f, y + 2f, width, height), format);
                 }
 
-                g.DrawString(text, Font, Brush, new RectangleF(x, y, width, height), format);
+                g.DrawString(text, Font, brush, new RectangleF(x, y, width, height), format);
             }
         }
     }

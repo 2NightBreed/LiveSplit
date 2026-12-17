@@ -188,11 +188,16 @@ public partial class LayoutSettingsDialog : Form
         page.Controls.Add(fontPanel);
         page.Controls.Add(settingsControl);
 
-        // Preserve designer control widths; only add horizontal scrolling when
-        // a control is wider than the available tab page.
-        page.AutoScrollMinSize = new Size(
-            Math.Max(fontPanel.Right, settingsControl.Right),
-            fontPanel.Height + settingsControl.Height);
+        void UpdateScrollSize()
+        {
+            page.AutoScrollMinSize = new Size(
+                Math.Max(fontPanel.Width, settingsControl.Width),
+                fontPanel.Height + settingsControl.Height);
+        }
+
+        fontPanel.SizeChanged += (sender, e) => UpdateScrollSize();
+        settingsControl.SizeChanged += (sender, e) => UpdateScrollSize();
+        UpdateScrollSize();
 
         EnableMouseWheelForwarding(page);
     }

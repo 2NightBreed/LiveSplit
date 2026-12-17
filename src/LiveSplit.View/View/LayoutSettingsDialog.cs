@@ -49,6 +49,9 @@ public partial class LayoutSettingsDialog : Form
     public LayoutSettingsDialog(Options.LayoutSettings settings, UI.ILayout layout, IComponent tabComponent = null)
     {
         InitializeComponent();
+        int scrollbarWidth = SystemInformation.VerticalScrollBarWidth;
+        MaximumSize = new Size(MaximumSize.Width + scrollbarWidth, MaximumSize.Height);
+        MinimumSize = new Size(MinimumSize.Width + scrollbarWidth, MinimumSize.Height);
         Settings = settings;
         Layout = layout;
         ComponentSettings = [];

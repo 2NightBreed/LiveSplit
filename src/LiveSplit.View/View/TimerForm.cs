@@ -67,6 +67,9 @@ public partial class TimerForm : Form
     private bool previousTransparentBlurBackground { get; set; }
     private bool previousGrayscale { get; set; }
     private bool previousScaleImagesToFit { get; set; }
+    private int previousImageXAxis { get; set; }
+    private int previousImageYAxis { get; set; }
+    private int previousImageZoomPan { get; set; }
     private Image backgroundAnimationSource { get; set; }
     private Image animatedBackground { get; set; }
     private int backgroundAnimationFrame;
@@ -1726,7 +1729,10 @@ public partial class TimerForm : Form
                     || Layout.Settings.TransparentBackground != previousTransparentBackground
                     || Layout.Settings.TransparentBlurBackground != previousTransparentBlurBackground
                     || Layout.Settings.GrayscaleImage != previousGrayscale
-                    || Layout.Settings.ScaleImagesToFit != previousScaleImagesToFit;
+                    || Layout.Settings.ScaleImagesToFit != previousScaleImagesToFit
+                    || Layout.Settings.ImageXAxis != previousImageXAxis
+                    || Layout.Settings.ImageYAxis != previousImageYAxis
+                    || Layout.Settings.ImageZoomPan != previousImageZoomPan;
                 bool animationFrameReady = Volatile.Read(ref backgroundFrameInvalidationPending) == 0;
                 if (backgroundSettingsChanged
                     || (animatedBackground != null && animationFrame != bakedBackgroundAnimationFrame && animationFrameReady))
@@ -2125,6 +2131,10 @@ public partial class TimerForm : Form
                 sourceY = (image.Height - sourceHeight) / 2;
             }
 
+            var destination = new RectangleF(drawX, drawY, drawWidth, drawHeight);
+            var source = new RectangleF(sourceX, sourceY, sourceWidth, sourceHeight);
+            TransformBackgroundImage(image, Layout.Settings, ref destination, ref source);
+
             Bitmap bitmap = bakedBackground as Bitmap;
             bool replaceBitmap = bitmap == null
                 || bitmap.Width != Width
@@ -2150,11 +2160,11 @@ public partial class TimerForm : Form
 
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.DrawImage(image,
-                        Rectangle.Round(new RectangleF(drawX, drawY, drawWidth, drawHeight)),
-                        sourceX,
-                        sourceY,
-                        sourceWidth,
-                        sourceHeight,
+                        Rectangle.Round(destination),
+                        source.X,
+                        source.Y,
+                        source.Width,
+                        source.Height,
                         GraphicsUnit.Pixel,
                         attributes);
                 }
@@ -2181,11 +2191,36 @@ public partial class TimerForm : Form
             previousTransparentBlurBackground = Layout.Settings.TransparentBlurBackground;
             previousGrayscale = grayscale;
             previousScaleImagesToFit = Layout.Settings.ScaleImagesToFit;
+            previousImageXAxis = Layout.Settings.ImageXAxis;
+            previousImageYAxis = Layout.Settings.ImageYAxis;
+            previousImageZoomPan = Layout.Settings.ImageZoomPan;
         }
         finally
         {
             temporaryImage?.Dispose();
         }
+    }
+
+    private static void TransformBackgroundImage(Image image, LiveSplit.Options.LayoutSettings settings, ref RectangleF destination, ref RectangleF source)
+    {
+        if (settings.ImageXAxis == 0 && settings.ImageYAxis == 0 && settings.ImageZoomPan == 100)
+        {
+            return;
+        }
+
+        float scaleX = destination.Width / source.Width;
+        float scaleY = destination.Height / source.Height;
+        float width = image.Width * scaleX;
+        float height = image.Height * scaleY;
+        float zoom = settings.ImageZoomPan / 100f;
+        float zoomedWidth = Math.Max(1, width * zoom);
+        float zoomedHeight = Math.Max(1, height * zoom);
+        destination = new RectangleF(
+            destination.X - (source.X * scaleX) + ((width - zoomedWidth) / 2) + settings.ImageXAxis,
+            destination.Y - (source.Y * scaleY) + ((height - zoomedHeight) / 2) + settings.ImageYAxis,
+            zoomedWidth,
+            zoomedHeight);
+        source = new RectangleF(0, 0, image.Width, image.Height);
     }
 
     private Bitmap GenerateBackgroundBlur(Image image, double sigma)

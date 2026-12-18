@@ -48,6 +48,9 @@ public class XMLLayoutSaver : ILayoutSaver
         SettingsHelper.CreateSetting(document, element, "ShowLastSubsplitIcons", settings.ShowLastSubsplitIcons) ^
         SettingsHelper.CreateSetting(document, element, "ImageOpacity", settings.ImageOpacity) ^
         SettingsHelper.CreateSetting(document, element, "ImageBlur", settings.ImageBlur) ^
+        SettingsHelper.CreateSetting(document, element, "ImageXAxis", settings.ImageXAxis) ^
+        SettingsHelper.CreateSetting(document, element, "ImageYAxis", settings.ImageYAxis) ^
+        SettingsHelper.CreateSetting(document, element, "ImageZoomPan", settings.ImageZoomPan) ^
         SettingsHelper.CreateSetting(document, element, "Opacity", settings.Opacity) ^
         SettingsHelper.CreateSetting(document, element, "MousePassThroughWhileRunning", settings.MousePassThroughWhileRunning) ^
         SettingsHelper.CreateSetting(document, element, "AllowResizing", settings.AllowResizing) ^

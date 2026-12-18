@@ -79,6 +79,10 @@ public partial class LayoutSettingsControl : UserControl
         trkImageOpacity.DataBindings.Add("Value", this, "ImageOpacity", false, DataSourceUpdateMode.OnPropertyChanged);
         trkBlur.DataBindings.Add("Value", this, "ImageBlur", false, DataSourceUpdateMode.OnPropertyChanged);
         nmcSlideshowTiming.DataBindings.Add("Value", this, "SlideshowTimingSeconds", false, DataSourceUpdateMode.OnPropertyChanged);
+        nmcImageXAxis.DataBindings.Add("Value", Settings, "ImageXAxis", false, DataSourceUpdateMode.OnPropertyChanged);
+        nmcImageYAxis.DataBindings.Add("Value", Settings, "ImageYAxis", false, DataSourceUpdateMode.OnPropertyChanged);
+        nmcImageZoomPan.Value = Settings.ImageZoomPan;
+        nmcImageZoomPan.ValueChanged += (_, _) => Settings.ImageZoomPan = (int)nmcImageZoomPan.Value;
 
         cmbBackgroundType.SelectedItem = GetBackgroundTypeString(Settings.BackgroundType);
         originalBackgroundImage = Settings.BackgroundImage;
@@ -110,7 +114,7 @@ public partial class LayoutSettingsControl : UserControl
         btnBackground.Visible = selectedItem is not "Solid Color" and not "Transparent" and not "Image" and not "Slideshow" and not "Split Icons";
         btnBackground2.Visible = selectedItem is not "Transparent" and not "Split Icons";
         btnBackground2.DataBindings.Clear();
-        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = chkScaleImagesToFit.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
+        lblImageOpacity.Enabled = lblBlur.Enabled = trkImageOpacity.Enabled = trkBlur.Enabled = chkGrayscaleImage.Enabled = chkScaleImagesToFit.Enabled = lblImageXAxis.Enabled = nmcImageXAxis.Enabled = lblImageYAxis.Enabled = nmcImageYAxis.Enabled = lblImageZoomPan.Enabled = nmcImageZoomPan.Enabled = selectedItem is "Image" or "Slideshow" or "Split Icons";
         chkShowLastSubsplitIcons.Enabled = selectedItem == "Split Icons";
         lblSlideshowTiming.Enabled = nmcSlideshowTiming.Enabled = chkRandomizeSlideshow.Enabled = selectedItem == "Slideshow";
         UpdateTransparencyOptionsEnabled();

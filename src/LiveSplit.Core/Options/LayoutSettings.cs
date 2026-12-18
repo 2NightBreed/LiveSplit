@@ -37,6 +37,25 @@ public class LayoutSettings : ICloneable
     public bool RandomizeSlideshow { get; set; }
     public float ImageOpacity { get; set; }
     public float ImageBlur { get; set; }
+    public int ImageXAxis { get; set; }
+    public int ImageYAxis { get; set; }
+    private int imageZoomPan = 100;
+    public int ImageZoomPan
+    {
+        get => imageZoomPan;
+        set
+        {
+            if (value is < 1 or > 9999)
+            {
+                Log.Warning($"Invalid image zoom percentage {value}; using 100%.");
+                imageZoomPan = 100;
+            }
+            else
+            {
+                imageZoomPan = value;
+            }
+        }
+    }
 
     public Font TimerFont { get; set; }
     public Font TimesFont { get; set; }
@@ -101,6 +120,9 @@ public class LayoutSettings : ICloneable
         ShowLastSubsplitIcons = settings.ShowLastSubsplitIcons;
         ImageOpacity = settings.ImageOpacity;
         ImageBlur = settings.ImageBlur;
+        ImageXAxis = settings.ImageXAxis;
+        ImageYAxis = settings.ImageYAxis;
+        ImageZoomPan = settings.ImageZoomPan;
         AllowResizing = settings.AllowResizing;
         AllowMoving = settings.AllowMoving;
     }

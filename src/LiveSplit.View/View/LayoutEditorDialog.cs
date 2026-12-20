@@ -3,6 +3,7 @@ using LiveSplit.Model;
 using LiveSplit.Options;
 using LiveSplit.UI;
 using LiveSplit.UI.Components;
+using LiveSplit.UI.Components.SplitAt;
 using LiveSplit.Utils;
 using System;
 using System.Collections.Generic;
@@ -78,10 +79,18 @@ public partial class LayoutEditorDialog : Form
     {
         try
         {
-            KeyValuePair<string, IComponentFactory> componentFactory = ComponentManager.ComponentFactories.FirstOrDefault(x => x.Value.ComponentName == factory.ComponentName);
-            LayoutComponent component = componentFactory.Value == null
-                ? new LayoutComponent("", new SeparatorComponent())
-                : new LayoutComponent(componentFactory.Key, componentFactory.Value.Create(CurrentState));
+            ILayoutComponent component;
+            if (factory is SplitAtComponentFactory)
+            {
+                component = new LayoutComponent("", new SplitAtComponent());
+            }
+            else
+            {
+                var componentFactory = ComponentManager.ComponentFactories.FirstOrDefault(x => x.Value.ComponentName == factory.ComponentName);
+                component = componentFactory.Value == null
+                    ? new LayoutComponent("", new SeparatorComponent())
+                    : new LayoutComponent(componentFactory.Key, componentFactory.Value.Create(CurrentState));
+            }
 
             Form.InvokeIfRequired(() =>
             {
@@ -137,7 +146,9 @@ public partial class LayoutEditorDialog : Form
             IEnumerable<IComponentFactory> componentFactories = group;
             if (category == ComponentCategory.Other)
             {
-                componentFactories = componentFactories.Prepend(new SeparatorFactory()).OrderBy(x => x.ComponentName);
+                componentFactories = new IComponentFactory[] {
+                        new SeparatorFactory(), new SplitAtComponentFactory()
+                    }.Concat(componentFactories).OrderBy(x => x.ComponentName);
             }
 
             AddGroup(category, componentFactories);

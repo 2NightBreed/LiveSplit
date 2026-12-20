@@ -3290,6 +3290,7 @@ public partial class TimerForm : Form
         }
 
         Layout = layout;
+        ComponentRenderer.SplitAtEnabled = true;
         ComponentRenderer.VisibleComponents = Layout.Components;
         CurrentState.LayoutSettings = layout.Settings;
         UpdateSlideshowTimer();

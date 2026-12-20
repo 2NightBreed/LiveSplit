@@ -1,8 +1,10 @@
 ﻿using LiveSplit.Model;
 using LiveSplit.Options;
+using LiveSplit.UI.Components.SplitAt;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 
 namespace LiveSplit.UI.Components;
@@ -10,6 +12,7 @@ namespace LiveSplit.UI.Components;
 public class ComponentRenderer
 {
     public IEnumerable<IComponent> VisibleComponents { get; set; }
+    public bool SplitAtEnabled { get; set; }
 
     public float OverallSize = 10f;
 
@@ -144,6 +147,7 @@ public class ComponentRenderer
     public void CalculateOverallSize(LayoutMode mode)
     {
         float totalSize = 0f;
+        float totalSize2 = 1f;
         int index = 0;
         foreach (IComponent component in VisibleComponents)
         {
@@ -157,9 +161,15 @@ public class ComponentRenderer
             }
 
             index++;
+
+            if (ShouldSplitAt(component))
+            {
+                totalSize2 = Math.Max(totalSize2, totalSize);
+                totalSize = 0;
+            }
         }
 
-        OverallSize = Math.Max(totalSize, 1f);
+        OverallSize = Math.Max(totalSize, totalSize2);
     }
 
     public void Render(Graphics g, LiveSplitState state, float width, float height, LayoutMode mode, Region clipRegion)
@@ -170,24 +180,43 @@ public class ComponentRenderer
             {
                 Region clip = g.Clip;
                 System.Drawing.Drawing2D.Matrix transform = g.Transform;
+                var orig = g.Transform.Elements;
                 var crashedComponents = new List<IComponent>();
                 Dictionary<IComponent, FontOverrides> overrideLookup = BuildOverrideLookup(state);
                 int index = 0;
+
+                float[] lineSizes;
+                if (mode == LayoutMode.Vertical)
+                {
+                    lineSizes = GetLineSizes(width);
+                }
+                else
+                {
+                    lineSizes = GetLineSizes(height);
+                }
+
+                int lineIndex = 0;
                 foreach (IComponent component in VisibleComponents)
                 {
                     try
                     {
                         g.Clip = clip;
                         ApplyFontOverrides(overrideLookup, component, state.LayoutSettings, out Font origTimer, out Font origTimes, out Font origText);
+                        if (ShouldSplitAt(component))
+                        {
+                            lineIndex++;
+                            g.Transform = ChangeTransformMove(g.Transform, orig, mode, lineSizes[lineIndex - 1], width, height, component);
+                        }
+
                         try
                         {
                             if (mode == LayoutMode.Vertical)
                             {
-                                DrawVerticalComponent(index, g, state, width, height, clipRegion);
+                                DrawVerticalComponent(index, g, state, lineSizes[lineIndex], height, clipRegion);
                             }
                             else
                             {
-                                DrawHorizontalComponent(index, g, state, width, height, clipRegion);
+                                DrawHorizontalComponent(index, g, state, width, lineSizes[lineIndex], clipRegion);
                             }
                         }
                         finally
@@ -248,25 +277,43 @@ public class ComponentRenderer
 
     public void Update(IInvalidator invalidator, LiveSplitState state, float width, float height, LayoutMode mode)
     {
+        float[] lineSizes;
+        if (mode == LayoutMode.Vertical)
+        {
+            lineSizes = GetLineSizes(width);
+        }
+        else
+        {
+            lineSizes = GetLineSizes(height);
+        }
+
         System.Drawing.Drawing2D.Matrix oldTransform = invalidator.Transform.Clone();
+        var oldTransformElements = oldTransform.Elements;
         float scaleFactor = mode == LayoutMode.Vertical
             ? height / OverallSize
             : width / OverallSize;
         Dictionary<IComponent, FontOverrides> overrideLookup = BuildOverrideLookup(state);
 
+        int lineIndex = 0;
         for (int ind = 0; ind < VisibleComponents.Count(); ind++)
         {
             IComponent component = VisibleComponents.ElementAt(ind);
             ApplyFontOverrides(overrideLookup, component, state.LayoutSettings, out Font origTimer, out Font origTimes, out Font origText);
+            if (ShouldSplitAt(component))
+            {
+                lineIndex++;
+                invalidator.Transform = ChangeTransformMove(invalidator.Transform, oldTransformElements, mode, lineSizes[lineIndex - 1], width, height, component);
+            }
+
             try
             {
                 if (mode == LayoutMode.Vertical)
                 {
-                    InvalidateVerticalComponent(ind, state, invalidator, width, height, scaleFactor);
+                    InvalidateVerticalComponent(ind, state, invalidator, lineSizes[lineIndex], height, scaleFactor);
                 }
                 else
                 {
-                    InvalidateHorizontalComponent(ind, state, invalidator, width, height, scaleFactor);
+                    InvalidateHorizontalComponent(ind, state, invalidator, width, lineSizes[lineIndex], scaleFactor);
                 }
             }
             finally
@@ -305,5 +352,77 @@ public class ComponentRenderer
             origTimes = settings.TimesFont;
             origText = settings.TextFont;
         }
+    }
+
+    private bool ShouldSplitAt(IComponent comp)
+    {
+        return SplitAtEnabled && comp is SplitAtComponent;
+    }
+
+    private float[] GetLineSizes(float size)
+    {
+        if (!SplitAtEnabled)
+        {
+            return new float[] { size };
+        }
+
+        int lines = 1;
+        float spacing = 0;
+        int totalWeight = 1000;
+        foreach (IComponent comp in VisibleComponents)
+        {
+            if (comp is SplitAtComponent splitAtComp)
+            {
+                lines++;
+                spacing += GetSpacing(size, splitAtComp.Settings.Spacing);
+                totalWeight += splitAtComp.Settings.Weight;
+            }
+        }
+
+        if (lines == 1)
+        {
+            return new float[] { size };
+        }
+        else
+        {
+            float normalizedSize = (size - spacing) / (totalWeight / 1000f);
+            float[] result = new float[lines];
+            result[0] = normalizedSize;
+            int index = 1;
+            foreach (IComponent comp in VisibleComponents)
+            {
+                var splitAtComp = comp as SplitAtComponent;
+                if (splitAtComp != null)
+                {
+                    result[index] = normalizedSize * (splitAtComp.Settings.Weight / 1000f);
+                    index++;
+                }
+            }
+
+            return result;
+        }
+    }
+
+    private float GetSpacing(float size, int spacing)
+    {
+        return spacing / 1000f * size;
+    }
+
+    private Matrix ChangeTransformMove(Matrix transform, float[] orig, LayoutMode mode, float move, float width, float height, IComponent comp)
+    {
+        float[] curr = transform.Elements;
+
+        if (mode == LayoutMode.Vertical)
+        {
+            transform = new Matrix(curr[0], curr[1], curr[2], curr[3], curr[4], orig[5]);
+            transform.Translate(move + GetSpacing(width, ((SplitAtComponent)comp).Settings.Spacing), 0);
+        }
+        else
+        {
+            transform = new Matrix(curr[0], curr[1], curr[2], curr[3], orig[4], curr[5]);
+            transform.Translate(0, move + GetSpacing(height, ((SplitAtComponent)comp).Settings.Spacing));
+        }
+
+        return transform;
     }
 }

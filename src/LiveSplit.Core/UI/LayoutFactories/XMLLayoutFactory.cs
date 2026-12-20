@@ -1,6 +1,7 @@
 ﻿using LiveSplit.Model;
 using LiveSplit.Options;
 using LiveSplit.UI.Components;
+using LiveSplit.UI.Components.SplitAt;
 using System;
 using System.Drawing;
 using System.IO;
@@ -126,7 +127,16 @@ public class XMLLayoutFactory : ILayoutFactory
             var componentElement = componentNode as XmlElement;
             XmlElement path = componentElement["Path"];
             XmlElement settings = componentElement["Settings"];
-            ILayoutComponent layoutComponent = ComponentManager.LoadLayoutComponent(path.InnerText, state);
+            ILayoutComponent layoutComponent;
+            if (string.IsNullOrEmpty(path.InnerText) && settings["Type"]?.InnerText == "SplitAt")
+            {
+                layoutComponent = new LayoutComponent("", new SplitAtComponent());
+            }
+            else
+            {
+                layoutComponent = ComponentManager.LoadLayoutComponent(path.InnerText, state);
+            }
+
             if (layoutComponent != null)
             {
                 try

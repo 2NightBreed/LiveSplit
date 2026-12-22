@@ -1,6 +1,8 @@
 ﻿using LiveSplit.Model;
 using LiveSplit.Options;
 using LiveSplit.UI.Components;
+using LiveSplit.UI.Components.GroupEnd;
+using LiveSplit.UI.Components.GroupStart;
 using LiveSplit.UI.Components.SplitAt;
 using System;
 using System.Drawing;
@@ -131,6 +133,14 @@ public class XMLLayoutFactory : ILayoutFactory
             if (string.IsNullOrEmpty(path.InnerText) && settings["Type"]?.InnerText == "SplitAt")
             {
                 layoutComponent = new LayoutComponent("", new SplitAtComponent());
+            }
+            else if (string.IsNullOrEmpty(path.InnerText) && settings["Type"]?.InnerText == "GroupStart")
+            {
+                layoutComponent = new LayoutComponent("", new GroupStartComponent());
+            }
+            else if (string.IsNullOrEmpty(path.InnerText) && settings["Type"]?.InnerText == "GroupEnd")
+            {
+                layoutComponent = new LayoutComponent("", new GroupEndComponent());
             }
             else
             {

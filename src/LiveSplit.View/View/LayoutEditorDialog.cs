@@ -3,6 +3,8 @@ using LiveSplit.Model;
 using LiveSplit.Options;
 using LiveSplit.UI;
 using LiveSplit.UI.Components;
+using LiveSplit.UI.Components.GroupEnd;
+using LiveSplit.UI.Components.GroupStart;
 using LiveSplit.UI.Components.SplitAt;
 using LiveSplit.Utils;
 using System;
@@ -43,6 +45,7 @@ public partial class LayoutEditorDialog : Form
         Form = form;
         Layout = layout;
         BindingList = new BindingList<ILayoutComponent>(Layout.LayoutComponents);
+        BindingList.ListChanged += (_, _) => UpdateGroupValidation();
         ComponentsToDispose = [];
         ImagesToDispose = [];
         lbxComponents.DataSource = BindingList;
@@ -59,6 +62,12 @@ public partial class LayoutEditorDialog : Form
             DragCursor = Cursors.SizeAll
         };
         UiLocalizer.Apply(this, LanguageResolver.ResolveCurrentCultureLanguage());
+        UpdateGroupValidation();
+    }
+
+    private void UpdateGroupValidation()
+    {
+        btnOK.Enabled = ComponentRenderer.HasValidGroups(BindingList.Select(x => x.Component));
     }
 
     protected override void OnLoad(EventArgs e)
@@ -79,25 +88,34 @@ public partial class LayoutEditorDialog : Form
     {
         try
         {
-            ILayoutComponent component;
-            if (factory is SplitAtComponentFactory)
+            var componentsToAdd = new List<ILayoutComponent>();
+            if (factory is GroupStartComponentFactory or GroupEndComponentFactory)
             {
-                component = new LayoutComponent("", new SplitAtComponent());
+                componentsToAdd.Add(new LayoutComponent("", new GroupStartComponent()));
+                componentsToAdd.Add(new LayoutComponent("", new GroupEndComponent()));
+            }
+            else if (factory is SplitAtComponentFactory)
+            {
+                componentsToAdd.Add(new LayoutComponent("", new SplitAtComponent()));
             }
             else
             {
                 var componentFactory = ComponentManager.ComponentFactories.FirstOrDefault(x => x.Value.ComponentName == factory.ComponentName);
-                component = componentFactory.Value == null
+                componentsToAdd.Add(componentFactory.Value == null
                     ? new LayoutComponent("", new SeparatorComponent())
-                    : new LayoutComponent(componentFactory.Key, componentFactory.Value.Create(CurrentState));
+                    : new LayoutComponent(componentFactory.Key, componentFactory.Value.Create(CurrentState)));
             }
 
             Form.InvokeIfRequired(() =>
             {
                 try
                 {
-                    BindingList.Add(component);
-                    lbxComponents.SelectedItem = component;
+                    foreach (ILayoutComponent component in componentsToAdd)
+                    {
+                        BindingList.Add(component);
+                    }
+
+                    lbxComponents.SelectedItem = componentsToAdd[componentsToAdd.Count - 1];
                 }
                 catch (Exception ex)
                 {
@@ -147,7 +165,7 @@ public partial class LayoutEditorDialog : Form
             if (category == ComponentCategory.Other)
             {
                 componentFactories = new IComponentFactory[] {
-                        new SeparatorFactory(), new SplitAtComponentFactory()
+                        new SeparatorFactory(), new SplitAtComponentFactory(), new GroupStartComponentFactory(), new GroupEndComponentFactory()
                     }.Concat(componentFactories).OrderBy(x => x.ComponentName);
             }
 

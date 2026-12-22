@@ -1,5 +1,7 @@
 ﻿using LiveSplit.Model;
 using LiveSplit.Options;
+using LiveSplit.UI.Components.GroupEnd;
+using LiveSplit.UI.Components.GroupStart;
 using LiveSplit.UI.Components.SplitAt;
 using System;
 using System.Collections.Generic;
@@ -11,8 +13,29 @@ namespace LiveSplit.UI.Components;
 
 public class ComponentRenderer
 {
+    public static bool HasValidGroups(IEnumerable<IComponent> components)
+    {
+        int depth = 0;
+        foreach (IComponent component in components)
+        {
+            if (component is GroupStartComponent)
+            {
+                depth++;
+            }
+            else if (component is GroupEndComponent && --depth < 0)
+            {
+                return false;
+            }
+        }
+
+        return depth == 0;
+    }
+
     public IEnumerable<IComponent> VisibleComponents { get; set; }
     public bool SplitAtEnabled { get; set; }
+    internal int FirstLineWeight { get; set; } = 1000;
+    internal int FirstLineSpacing { get; set; }
+    internal float LineSpacingDivisor { get; set; } = 1000f;
 
     public float OverallSize = 10f;
 
@@ -33,14 +56,17 @@ public class ComponentRenderer
         float bottomPadding = Math.Min(GetPaddingBelow(index), component.PaddingBottom) / 2f;
         g.IntersectClip(new RectangleF(0, topPadding, width, component.VerticalHeight - topPadding - bottomPadding));
 
-        float scale = g.Transform.Elements[0];
-        int separatorOffset = component.VerticalHeight * scale < 3 ? 1 : 0;
+        using Matrix currentTransform = g.Transform;
+        float[] transform = currentTransform.Elements;
+        float scaleX = Math.Abs(transform[0]);
+        float scaleY = Math.Abs(transform[3]);
+        int separatorOffset = component.VerticalHeight * scaleY < 3 ? 1 : 0;
 
         if (clipRegion.IsVisible(new RectangleF(
-            g.Transform.OffsetX,
-            -separatorOffset + g.Transform.OffsetY - (topPadding * scale),
-            width,
-            (separatorOffset * 2f) + (scale * (component.VerticalHeight + bottomPadding)))))
+            currentTransform.OffsetX,
+            -separatorOffset + currentTransform.OffsetY - (topPadding * scaleY),
+            width * scaleX,
+            (separatorOffset * 2f) + (scaleY * (component.VerticalHeight + bottomPadding)))))
         {
             component.DrawVertical(g, state, width, clipRegion);
         }
@@ -55,14 +81,17 @@ public class ComponentRenderer
         float rightPadding = Math.Min(GetPaddingToRight(index), component.PaddingRight) / 2f;
         g.IntersectClip(new RectangleF(leftPadding, 0, component.HorizontalWidth - leftPadding - rightPadding, height));
 
-        float scale = g.Transform.Elements[0];
-        int separatorOffset = component.VerticalHeight * scale < 3 ? 1 : 0;
+        using Matrix currentTransform = g.Transform;
+        float[] transform = currentTransform.Elements;
+        float scaleX = Math.Abs(transform[0]);
+        float scaleY = Math.Abs(transform[3]);
+        int separatorOffset = component.HorizontalWidth * scaleX < 3 ? 1 : 0;
 
         if (clipRegion.IsVisible(new RectangleF(
-            -separatorOffset + g.Transform.OffsetX - (leftPadding * scale),
-            g.Transform.OffsetY,
-            (separatorOffset * 2f) + (scale * (component.HorizontalWidth + rightPadding)),
-            height)))
+            -separatorOffset + currentTransform.OffsetX - (leftPadding * scaleX),
+            currentTransform.OffsetY,
+            (separatorOffset * 2f) + (scaleX * (component.HorizontalWidth + rightPadding)),
+            height * scaleY)))
         {
             component.DrawHorizontal(g, state, height, clipRegion);
         }
@@ -76,6 +105,11 @@ public class ComponentRenderer
         {
             index--;
             IComponent component = VisibleComponents.ElementAt(index);
+            if (component is GroupRendering.Divider)
+            {
+                return 0f;
+            }
+
             if (component.VerticalHeight != 0)
             {
                 return component.PaddingBottom;
@@ -91,6 +125,11 @@ public class ComponentRenderer
         {
             index++;
             IComponent component = VisibleComponents.ElementAt(index);
+            if (component is GroupRendering.Divider)
+            {
+                return 0f;
+            }
+
             if (component.VerticalHeight != 0)
             {
                 return component.PaddingTop;
@@ -106,6 +145,11 @@ public class ComponentRenderer
         {
             index--;
             IComponent component = VisibleComponents.ElementAt(index);
+            if (component is GroupRendering.Divider)
+            {
+                return 0f;
+            }
+
             if (component.HorizontalWidth != 0)
             {
                 return component.PaddingLeft;
@@ -121,6 +165,11 @@ public class ComponentRenderer
         {
             index++;
             IComponent component = VisibleComponents.ElementAt(index);
+            if (component is GroupRendering.Divider)
+            {
+                return 0f;
+            }
+
             if (component.HorizontalWidth != 0)
             {
                 return component.PaddingRight;
@@ -146,6 +195,14 @@ public class ComponentRenderer
 
     public void CalculateOverallSize(LayoutMode mode)
     {
+        using GroupRendering.Session grouped = GroupRendering.CreateRenderer(VisibleComponents, SplitAtEnabled, mode);
+        if (grouped != null)
+        {
+            grouped.Renderer.CalculateOverallSize(mode);
+            OverallSize = grouped.Renderer.OverallSize;
+            return;
+        }
+
         float totalSize = 0f;
         float totalSize2 = 1f;
         int index = 0;
@@ -174,13 +231,40 @@ public class ComponentRenderer
 
     public void Render(Graphics g, LiveSplitState state, float width, float height, LayoutMode mode, Region clipRegion)
     {
+        using GroupRendering.Session grouped = GroupRendering.CreateRenderer(VisibleComponents, SplitAtEnabled, mode);
+        if (grouped != null)
+        {
+            var before = new HashSet<IComponent>(state.Layout.LayoutComponents.Select(x => x.Component));
+            grouped.Renderer.Render(g, state, width, height, mode, clipRegion);
+            before.ExceptWith(state.Layout.LayoutComponents.Select(x => x.Component));
+            if (before.Count > 0)
+            {
+                VisibleComponents = VisibleComponents.Where(x => !before.Contains(x)).ToList();
+            }
+
+            return;
+        }
+
         if (!errorInComponent)
         {
             try
             {
-                Region clip = g.Clip;
-                System.Drawing.Drawing2D.Matrix transform = g.Transform;
-                var orig = g.Transform.Elements;
+                using Region clip = g.Clip;
+                using Matrix transform = g.Transform;
+                if (FirstLineSpacing != 0)
+                {
+                    if (mode == LayoutMode.Vertical)
+                    {
+                        g.TranslateTransform(GetSpacing(width, FirstLineSpacing), 0);
+                    }
+                    else
+                    {
+                        g.TranslateTransform(0, GetSpacing(height, FirstLineSpacing));
+                    }
+                }
+
+                using Matrix initialTransform = g.Transform;
+                var orig = initialTransform.Elements;
                 var crashedComponents = new List<IComponent>();
                 Dictionary<IComponent, FontOverrides> overrideLookup = BuildOverrideLookup(state);
                 int index = 0;
@@ -200,7 +284,10 @@ public class ComponentRenderer
                 {
                     try
                     {
+                        using Matrix currentTransform = g.Transform;
+                        g.Transform = transform;
                         g.Clip = clip;
+                        g.Transform = currentTransform;
                         ApplyFontOverrides(overrideLookup, component, state.LayoutSettings, out Font origTimer, out Font origTimes, out Font origText);
                         if (ShouldSplitAt(component))
                         {
@@ -261,8 +348,9 @@ public class ComponentRenderer
         float topPadding = Math.Min(GetPaddingAbove(index), component.PaddingTop) / 2f;
         float bottomPadding = Math.Min(GetPaddingBelow(index), component.PaddingBottom) / 2f;
         float totalHeight = scaleFactor * (component.VerticalHeight - topPadding - bottomPadding);
-        component.Update(invalidator, state, width, totalHeight, LayoutMode.Vertical);
-        invalidator.Transform.Translate(0.0f, totalHeight);
+        float updateHeight = component is GroupRendering.Group ? scaleFactor * component.VerticalHeight : totalHeight;
+        component.Update(invalidator, state, width, updateHeight, LayoutMode.Vertical);
+        invalidator.Transform.Translate(0.0f, scaleFactor * (component.VerticalHeight - (bottomPadding * 2f)));
     }
 
     protected void InvalidateHorizontalComponent(int index, LiveSplitState state, IInvalidator invalidator, float width, float height, float scaleFactor)
@@ -271,12 +359,21 @@ public class ComponentRenderer
         float leftPadding = Math.Min(GetPaddingToLeft(index), component.PaddingLeft) / 2f;
         float rightPadding = Math.Min(GetPaddingToRight(index), component.PaddingRight) / 2f;
         float totalWidth = scaleFactor * (component.HorizontalWidth - leftPadding - rightPadding);
-        component.Update(invalidator, state, totalWidth, height, LayoutMode.Horizontal);
-        invalidator.Transform.Translate(totalWidth, 0.0f);
+        float updateWidth = component is GroupRendering.Group ? scaleFactor * component.HorizontalWidth : totalWidth;
+        component.Update(invalidator, state, updateWidth, height, LayoutMode.Horizontal);
+        invalidator.Transform.Translate(scaleFactor * (component.HorizontalWidth - (rightPadding * 2f)), 0.0f);
     }
 
     public void Update(IInvalidator invalidator, LiveSplitState state, float width, float height, LayoutMode mode)
     {
+        using GroupRendering.Session grouped = GroupRendering.CreateRenderer(VisibleComponents, SplitAtEnabled, mode);
+        if (grouped != null)
+        {
+            grouped.Renderer.OverallSize = OverallSize;
+            grouped.Renderer.Update(invalidator, state, width, height, mode);
+            return;
+        }
+
         float[] lineSizes;
         if (mode == LayoutMode.Vertical)
         {
@@ -289,6 +386,18 @@ public class ComponentRenderer
 
         System.Drawing.Drawing2D.Matrix oldTransform = invalidator.Transform.Clone();
         var oldTransformElements = oldTransform.Elements;
+        if (FirstLineSpacing != 0)
+        {
+            if (mode == LayoutMode.Vertical)
+            {
+                invalidator.Transform.Translate(GetSpacing(width, FirstLineSpacing), 0);
+            }
+            else
+            {
+                invalidator.Transform.Translate(0, GetSpacing(height, FirstLineSpacing));
+            }
+        }
+
         float scaleFactor = mode == LayoutMode.Vertical
             ? height / OverallSize
             : width / OverallSize;
@@ -356,26 +465,35 @@ public class ComponentRenderer
 
     private bool ShouldSplitAt(IComponent comp)
     {
-        return SplitAtEnabled && comp is SplitAtComponent;
+        return comp is GroupRendering.Divider || (SplitAtEnabled && comp is SplitAtComponent);
+    }
+
+    private static int SplitWeight(IComponent component)
+    {
+        return component is GroupRendering.Divider divider
+            ? divider.Weight
+            : ((SplitAtComponent)component).Settings.Weight;
+    }
+
+    private static int SplitSpacing(IComponent component)
+    {
+        return component is GroupRendering.Divider divider
+            ? divider.Spacing
+            : ((SplitAtComponent)component).Settings.Spacing;
     }
 
     private float[] GetLineSizes(float size)
     {
-        if (!SplitAtEnabled)
-        {
-            return new float[] { size };
-        }
-
         int lines = 1;
-        float spacing = 0;
-        int totalWeight = 1000;
+        float spacing = GetSpacing(size, FirstLineSpacing);
+        int totalWeight = FirstLineWeight;
         foreach (IComponent comp in VisibleComponents)
         {
-            if (comp is SplitAtComponent splitAtComp)
+            if (ShouldSplitAt(comp))
             {
                 lines++;
-                spacing += GetSpacing(size, splitAtComp.Settings.Spacing);
-                totalWeight += splitAtComp.Settings.Weight;
+                spacing += GetSpacing(size, SplitSpacing(comp));
+                totalWeight += SplitWeight(comp);
             }
         }
 
@@ -385,16 +503,15 @@ public class ComponentRenderer
         }
         else
         {
-            float normalizedSize = (size - spacing) / (totalWeight / 1000f);
+            float normalizedSize = totalWeight > 0 ? Math.Max(0, size - spacing) / totalWeight : 0;
             float[] result = new float[lines];
-            result[0] = normalizedSize;
+            result[0] = normalizedSize * FirstLineWeight;
             int index = 1;
             foreach (IComponent comp in VisibleComponents)
             {
-                var splitAtComp = comp as SplitAtComponent;
-                if (splitAtComp != null)
+                if (ShouldSplitAt(comp))
                 {
-                    result[index] = normalizedSize * (splitAtComp.Settings.Weight / 1000f);
+                    result[index] = normalizedSize * SplitWeight(comp);
                     index++;
                 }
             }
@@ -405,7 +522,7 @@ public class ComponentRenderer
 
     private float GetSpacing(float size, int spacing)
     {
-        return spacing / 1000f * size;
+        return spacing / LineSpacingDivisor * size;
     }
 
     private Matrix ChangeTransformMove(Matrix transform, float[] orig, LayoutMode mode, float move, float width, float height, IComponent comp)
@@ -415,12 +532,12 @@ public class ComponentRenderer
         if (mode == LayoutMode.Vertical)
         {
             transform = new Matrix(curr[0], curr[1], curr[2], curr[3], curr[4], orig[5]);
-            transform.Translate(move + GetSpacing(width, ((SplitAtComponent)comp).Settings.Spacing), 0);
+            transform.Translate(move + GetSpacing(width, SplitSpacing(comp)), 0);
         }
         else
         {
             transform = new Matrix(curr[0], curr[1], curr[2], curr[3], orig[4], curr[5]);
-            transform.Translate(0, move + GetSpacing(height, ((SplitAtComponent)comp).Settings.Spacing));
+            transform.Translate(0, move + GetSpacing(height, SplitSpacing(comp)));
         }
 
         return transform;
